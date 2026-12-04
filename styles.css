@@ -888,10 +888,13 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .search-depth-analysis strong { color: #dce8f4; font-weight: 600; }
 .search-depth .finding-search-table { line-height: 1.3; }
 .search-depth .finding-search-table :is(th, td) { padding-block: 5px; }
+.search-depth-heading math,
 .search-depth .finding-search-table thead math {
-  font-size: 1.14em;
   font-weight: 700;
   font-synthesis: weight;
+}
+.search-depth .finding-search-table thead math {
+  font-size: 1.14em;
   line-height: 1;
 }
 .search-depth .finding-search-table td small { display: inline; margin: 0 0 0 .45em; }
