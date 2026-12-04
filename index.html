@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script type="module" src="./main.js?v=5"></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script type="module" src="./main.js?v=6"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -35,11 +35,11 @@
         <p>Test-Time Policy Optimization<br>for Robot Learning</p>
         <a class="button primary" href="#demo">Try the interactive demo <i class="icon down" aria-hidden="true"></i></a>
       </div>
-      <div class="transfer" aria-label="A general-purpose agent transfers trajectory corrections to an embodied foundation policy" role="img">
+      <div class="transfer" aria-label="A general-purpose agent sends corrections to an embodied foundation policy" role="img">
         <canvas id="transfer-canvas" aria-hidden="true"></canvas>
         <div class="transfer-labels" aria-hidden="true">
           <span>General-purpose agent</span>
-          <span>Trajectory corrections <i class="icon" aria-hidden="true"></i></span>
+          <span>corrections <i class="icon" aria-hidden="true"></i></span>
           <span>Embodied foundation policy</span>
         </div>
       </div>
@@ -55,9 +55,28 @@
           <a class="text-link" href="https://arxiv.org/abs/2612.05579">Read the paper <i class="icon external" aria-hidden="true"></i></a>
         </div>
 
+        <div class="overview-grid" data-reveal>
+          <div>
+            <div class="authors" aria-label="Authors and affiliations">
+              <span>Wenxuan Yuan<sup>1*</sup></span>
+              <span>Haoyu Wang<sup>2*</sup></span>
+              <span>Yiming Yang<sup>3</sup></span>
+              <span>Xiaohang Tang<sup>3</sup></span>
+              <span>Zhuo Sun<sup>4*†</sup></span>
+              <span>Xiaoyuan Cheng<sup>3*†</sup></span>
+            </div>
+            <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
+            <p class="author-note">* Equal contribution. † Supervising authors.</p>
+          </div>
+          <div class="abstract">
+            <h3>Abstract</h3>
+            <p>A robot can have the skills to finish a task and still fail because of a single bad action. Agentic TTPO uses a general-purpose agent to replay these failures, search for a local correction, and return control to the policy. The policy learns from the resulting experience and runs independently at deployment.</p>
+          </div>
+        </div>
+
         <figure class="method-figure" id="method-figure" aria-labelledby="method-title" data-reveal>
           <figcaption class="method-toolbar">
-            <div><span class="section-label">Figure 2</span><h3 id="method-title">Policy improvement loop</h3></div>
+            <h3 id="method-title">Agentic TTPO</h3>
             <button type="button" class="button outline" id="method-toggle" aria-controls="method-map">Pause animation</button>
           </figcaption>
           <div class="method-map" id="method-map" data-step="0">
@@ -106,25 +125,6 @@
             </div>
           </div>
         </figure>
-
-        <div class="overview-grid" data-reveal>
-          <div>
-            <div class="authors" aria-label="Authors and affiliations">
-              <span>Wenxuan Yuan<sup>1*</sup></span>
-              <span>Haoyu Wang<sup>2*</sup></span>
-              <span>Yiming Yang<sup>3</sup></span>
-              <span>Xiaohang Tang<sup>3</sup></span>
-              <span>Zhuo Sun<sup>4*†</sup></span>
-              <span>Xiaoyuan Cheng<sup>3*†</sup></span>
-            </div>
-            <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
-            <p class="author-note">* Equal contribution. † Supervising authors.</p>
-          </div>
-          <div class="abstract">
-            <h3>Abstract</h3>
-            <p>A robot can have the skills to finish a task and still fail because of a single bad action. Agentic TTPO uses a general-purpose agent to replay these failures, search for a local correction, and return control to the policy. The policy learns from the resulting experience and runs independently at deployment.</p>
-          </div>
-        </div>
       </div>
     </section>
 

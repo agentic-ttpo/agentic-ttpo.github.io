@@ -37,6 +37,27 @@ function arrow(ctx, anchors, color) {
   ctx.fill();
 }
 
+function connect(from, to) {
+  const down = from.bottom <= to.top;
+  if (down || to.bottom <= from.top) {
+    const left = Math.max(from.left, to.left);
+    const right = Math.min(from.right, to.right);
+    const sharedX = (left + right) / 2;
+    const startX = left < right ? sharedX : from.x;
+    const endX = left < right ? sharedX : to.left + (to.right - to.left) * (from.x < to.x ? .22 : .78);
+    const startY = down ? from.bottom : from.top;
+    const endY = down ? to.top : to.bottom;
+    const bend = (endY - startY) * .61;
+    return [[startX, startY], [startX, startY + bend], [endX, endY - bend], [endX, endY]];
+  }
+  const rightward = from.x < to.x;
+  const start = rightward ? from.right : from.left;
+  const end = rightward ? to.left : to.right;
+  const bend = (end - start) * .46;
+  const y = (Math.max(from.top, to.top) + Math.min(from.bottom, to.bottom)) / 2;
+  return [[start, y], [start + bend, y - 9], [end - bend, y + 9], [end, y]];
+}
+
 export function initializeMethodFigure() {
   const figure = document.getElementById("method-figure");
   const map = document.getElementById("method-map");
@@ -72,21 +93,12 @@ export function initializeMethodFigure() {
       const top = rect.top - bounds.top;
       return { left, top, right: left + rect.width, bottom: top + rect.height, x: left + rect.width / 2, y: top + rect.height / 2 };
     });
-    const stacked = boxes[1].top > boxes[0].top + 8;
-    edges = boxes.slice(0, -1).map((box, i) => {
-      const next = boxes[i + 1];
-      if (stacked) {
-        return [[box.x, box.bottom], [box.x + 16, box.bottom + 9],
-          [next.x - 16, next.top - 9], [next.x, next.top]];
-      }
-      return [[box.right, box.y], [box.right + 9, box.y - 13],
-        [next.left - 9, next.y + 13], [next.left, next.y]];
-    });
+    edges = boxes.slice(0, -1).map((box, i) => connect(box, boxes[i + 1]));
     const reward = boxes[4];
     const policy = boxes[1];
-    const feedback = stacked
-      ? [[reward.right, reward.y], [width - 4, reward.y - 5], [width - 4, policy.y + 5], [policy.right, policy.y]]
-      : [[reward.x, reward.top], [reward.x, 10], [policy.x, 10], [policy.x, policy.top]];
+    const feedback = reward.top >= policy.bottom
+      ? connect(reward, policy)
+      : [[reward.x, reward.top], [reward.x, 5], [policy.x, 5], [policy.x, policy.top]];
     edges.push(feedback);
     paint();
   }
