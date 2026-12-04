@@ -1,10 +1,13 @@
-function readSeries(table, readPoint) {
+function readSeries(table) {
   return Array.from(table.tBodies[0].rows, row => ({
     id: row.dataset.series,
     name: row.cells[0].textContent.trim(),
     color: row.style.getPropertyValue("--series-color"),
-    dashed: row.hasAttribute("data-assisted"),
-    points: Array.from(row.cells).slice(1).map(readPoint).filter(point => Number.isFinite(point.y)),
+    points: Array.from(row.cells).slice(1).map(cell => ({
+      x: Number.parseFloat(cell.querySelector("small").textContent.slice(1)),
+      y: Number.parseFloat(cell.querySelector("strong").textContent),
+      depth: Number(cell.dataset.depth),
+    })),
   }));
 }
 
@@ -63,7 +66,6 @@ function drawPlot(canvas, plot, selected) {
     ctx.globalAlpha = muted ? .19 : 1;
     ctx.strokeStyle = ctx.fillStyle = line.color.trim();
     ctx.lineWidth = line === active ? 2.75 : 1.9;
-    ctx.setLineDash(line.dashed ? [5, 4] : []);
     ctx.beginPath();
     for (const [i, point] of line.points.entries()) {
       if (i === 0) ctx.moveTo(x(point.x), y(point.y));
@@ -76,7 +78,7 @@ function drawPlot(canvas, plot, selected) {
       ctx.beginPath();
       ctx.arc(px, py, muted ? 2 : 3.1, 0, Math.PI * 2);
       ctx.fill();
-      if (point.depth) targets.push({ x: px, y: py, point, line });
+      targets.push({ x: px, y: py, point, line });
     }
   }
   return targets;
@@ -150,32 +152,22 @@ function attachPointTooltip(canvas, tooltip) {
 function watchPlot(canvas, plot, select, tooltip) {
   if (!canvas.getContext("2d")) return;
   canvas.hidden = false;
-  const updateTargets = tooltip ? attachPointTooltip(canvas, tooltip) : undefined;
-  const draw = () => {
-    const targets = drawPlot(canvas, plot, select?.value);
-    updateTargets?.(targets);
-  };
+  const updateTargets = attachPointTooltip(canvas, tooltip);
+  const draw = () => updateTargets(drawPlot(canvas, plot, select.value));
   new ResizeObserver(draw).observe(canvas);
-  if (select) {
-    select.parentElement.hidden = false;
-    select.addEventListener("change", () => {
-      for (const row of document.querySelectorAll("#search-budget-data tbody tr")) {
-        row.toggleAttribute("data-highlighted", row.dataset.series === select.value);
-      }
-      draw();
-    });
-  }
+  select.parentElement.hidden = false;
+  select.addEventListener("change", () => {
+    for (const row of document.querySelectorAll("#search-budget-data tbody tr")) {
+      row.toggleAttribute("data-highlighted", row.dataset.series === select.value);
+    }
+    draw();
+  });
 }
 
 export function initializeFindingCharts() {
   const searchTable = document.getElementById("search-budget-data");
-  const search = readSeries(searchTable, cell => ({
-    x: Number.parseFloat(cell.querySelector("small").textContent.slice(1)),
-    y: Number.parseFloat(cell.querySelector("strong").textContent),
-    depth: Number(cell.dataset.depth),
-  }));
   watchPlot(document.getElementById("search-efficiency-plot"), {
-    series: search,
+    series: readSeries(searchTable),
     xDomain: [0, 255],
     yDomain: [78, 96.5],
     xLabel: "Cumulative API cost (USD)",
@@ -184,19 +176,4 @@ export function initializeFindingCharts() {
     yTicks: [80, 85, 90, 95],
     scaleX: dollars => Math.asinh(dollars / 18),
   }, document.getElementById("search-highlight"), document.getElementById("search-plot-tooltip"));
-
-  const rounds = readSeries(document.getElementById("policy-round-data"), (cell, i) => ({
-    x: i + 1,
-    y: Number.parseFloat(cell.textContent),
-  }));
-  watchPlot(document.getElementById("policy-update-plot"), {
-    series: rounds,
-    xDomain: [.9, 5.1],
-    yDomain: [55, 95],
-    xLabel: "Policy update round",
-    yLabel: "Success rate (%)",
-    xTicks: () => [1, 2, 3, 4, 5].map(round => [round, String(round)]),
-    yTicks: [60, 70, 80, 90],
-    scaleX: number => number,
-  });
 }
