@@ -11,7 +11,7 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=18">
+  <link rel="stylesheet" href="./styles.css?v=19">
   <script type="module" src="./main.js?v=18"></script>
 </head>
 <body>
@@ -517,7 +517,7 @@
                     </label>
                   </figcaption>
                   <div class="finding-plot-frame">
-                    <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Success rises as search cost increases on LIBERO-Plus. Hover or tap a point to see its values. The full data is in the following table." hidden></canvas>
+                    <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Assisted success and cumulative API cost on LIBERO-Plus. Hover or tap a point for its values." hidden></canvas>
                     <span class="finding-plot-marker" aria-hidden="true" hidden></span>
                     <div class="finding-plot-tooltip" id="search-plot-tooltip" role="tooltip" hidden>
                       <strong data-point-value></strong>
@@ -532,13 +532,13 @@
                 <div class="finding-analysis">
                   <h3>Depth helps, with diminishing returns</h3>
                   <p>All eight agents gain 5.0–11.5 percentage points from one to 16 attempts. Fable reaches 94.5% at eight attempts and holds that rate at 16. Haiku reaches 93.0% at $9.6.</p>
-                  <p>On the 200-episode LIBERO-Plus panel, Fast-WAM solves 135 episodes on its own. Search tests edits on the other 65 and counts a recovery when an edit succeeds and the paired replay fails.</p>
+                  <p>Fast-WAM solves 135 of 200 LIBERO-Plus episodes on its own. The curves show the success rate after searching for local edits on the 65 failed episodes.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 6 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
                 </div>
               </div>
               <div class="finding-table-scroll" role="region" aria-label="Success and cost by agent and search depth" tabindex="0">
                 <table class="finding-table finding-search-table" id="search-budget-data">
-                  <caption>Assisted success and cumulative API-equivalent cost</caption>
+                  <caption>Assisted success and cumulative API cost</caption>
                   <thead>
                     <tr><th scope="col">Agent</th><th scope="col">1 attempt</th><th scope="col">2 attempts</th><th scope="col">4 attempts</th><th scope="col">8 attempts</th><th scope="col">16 attempts</th></tr>
                   </thead>
@@ -671,7 +671,6 @@
                   </tbody>
                 </table>
               </div>
-              <p class="finding-round-note">Agent-assisted results are reported through round 4.</p>
             </div>
           </details>
         </div>
