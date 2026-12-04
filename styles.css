@@ -781,8 +781,10 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-table td { color: #c6d7e7; }
 .finding-table td.finding-accent, .finding-table td strong { color: var(--sky); font-weight: 600; }
 .finding-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .74rem; font-weight: 400; }
-.finding-search-table tbody th::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
+.finding-search-table tbody th::before, .finding-round-table tbody th::before, .finding-line-key span::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
+.finding-round-table tr[data-assisted] th::before, .finding-line-key [data-assisted]::before { border-top-style: dashed; }
 .finding-search-table tbody tr[data-highlighted] { background: #15273b; }
+.finding-round-note { color: var(--muted); font-size: .81rem; }
 .finding-figure { min-width: 0; }
 .finding-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 9px; }
 .finding-plot { width: 100%; height: clamp(230px, 26vw, 300px); display: block; background: #0a1421; border: 1px solid #273d53; border-radius: 6px; }
@@ -816,7 +818,9 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-plot-tooltip dl > div { display: flex; justify-content: space-between; gap: 12px; }
 .finding-plot-tooltip dt { color: #b7c9d9; }
 .finding-plot-tooltip dd { margin: 0; font-weight: 600; }
-.finding-select { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; color: var(--muted); font-size: .79rem; font-weight: 400; }
+.finding-select, .finding-line-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; color: var(--muted); font-size: .79rem; font-weight: 400; }
+.finding-line-key { margin-bottom: 9px; }
+.finding-line-key span::before { width: 16px; }
 .finding-select select { max-width: 100%; min-height: 36px; border: 1px solid #3c5770; border-radius: 4px; padding-inline: 7px; color: var(--ink); background: #17273a; font: inherit; }
 @supports (interpolate-size: allow-keywords) and selector(::details-content) {
   .finding { interpolate-size: allow-keywords; }
