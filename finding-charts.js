@@ -26,7 +26,7 @@ function drawPlot(canvas, plot, highlighted) {
   const { xDomain, yDomain, xLabel, yLabel, xTicks, yTicks, scaleX } = plot;
   const left = 36;
   const right = width - 19;
-  const top = 28;
+  const top = plot.top ?? 28;
   const bottom = height - 38;
   const xMin = scaleX(xDomain[0]);
   const xSpan = scaleX(xDomain[1]) - xMin;
@@ -37,7 +37,7 @@ function drawPlot(canvas, plot, highlighted) {
   ctx.fillStyle = "#a8bccf";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(yLabel, left, 15);
+  ctx.fillText(yLabel, plot.yLabelInset ?? left, top / 2 + 1);
   ctx.textAlign = "right";
   ctx.strokeStyle = "#263b50";
   ctx.lineWidth = 1;
@@ -256,6 +256,8 @@ export function initializeFindingCharts() {
     series: readSearchSeries(searchTable),
     xDomain: [0, 255],
     yDomain: [78, 96.5],
+    top: 42,
+    yLabelInset: 14,
     xLabel: "Cumulative API cost (USD)",
     yLabel: "Assisted success (%)",
     xTicks: width => (width < 465 ? [0, 10, 30, 100, 250] : [0, 5, 10, 20, 50, 100, 150, 250]).map(usd => [usd, `$${usd}`]),

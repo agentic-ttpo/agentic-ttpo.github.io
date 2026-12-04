@@ -11,8 +11,8 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=24">
-  <script type="module" src="./main.js?v=21"></script>
+  <link rel="stylesheet" href="./styles.css?v=25">
+  <script type="module" src="./main.js?v=22"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -228,9 +228,9 @@
 
         <div class="finding-split search-depth-split">
           <figure class="finding-figure">
-            <figcaption>
-              <span>API cost vs. assisted success</span>
-              <label class="finding-select" hidden>Highlight
+            <div class="finding-plot-frame">
+              <label class="finding-select search-depth-filter" hidden>
+                <span class="sr-only">Highlight an agent or provider</span>
                 <select id="search-highlight">
                   <option value="">All agents</option>
                   <optgroup label="Providers">
@@ -249,8 +249,6 @@
                   </optgroup>
                 </select>
               </label>
-            </figcaption>
-            <div class="finding-plot-frame">
               <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Assisted success and cumulative API cost on LIBERO-Plus. Hover or tap a point for its values." hidden></canvas>
               <span class="finding-plot-marker" aria-hidden="true" hidden></span>
               <div class="finding-plot-tooltip" id="search-plot-tooltip" role="tooltip" hidden>
