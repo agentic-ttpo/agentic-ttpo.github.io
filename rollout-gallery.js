@@ -182,7 +182,8 @@ function plotRollout(canvas, record, readTime) {
 }
 
 function revealPanel(first, last = first) {
-  const header = document.querySelector(".masthead").offsetHeight + 13;
+  // Leave room for the results group's entrance animation to settle.
+  const header = document.querySelector(".masthead").offsetHeight + 36;
   const top = first.getBoundingClientRect().top - header;
   const overflow = last.getBoundingClientRect().bottom - window.innerHeight + 13;
   const distance = top < 0 ? top : clamp(overflow, 0, top);
@@ -203,7 +204,12 @@ export function initializeRollouts() {
     session.details.inert = true;
     session.stop();
     if (returnToCard) revealPanel(session.heading, session.preview);
-    window.setTimeout(() => session.dispose(), reducedMotion.matches ? 0 : 540);
+    return new Promise(resolve => {
+      window.setTimeout(() => {
+        session.dispose();
+        resolve();
+      }, reducedMotion.matches ? 0 : 540);
+    });
   }
 
   function open(card, keyboard) {
@@ -211,7 +217,7 @@ export function initializeRollouts() {
     const details = card.querySelector(".rollout-details");
     const heading = card.querySelector("h4");
     const previousAbove = active && active.heading.getBoundingClientRect().top < heading.getBoundingClientRect().top - 3;
-    if (active) close(active, false);
+    const previousClosed = active && close(active, false);
     const clip = card.dataset.clip;
     const title = heading.textContent;
     const inner = details.querySelector(".rollout-details-inner");
@@ -335,16 +341,13 @@ export function initializeRollouts() {
     details.inert = false;
     preview.setAttribute("aria-expanded", "true");
     preview.inert = true;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
       if (closed) return;
       closeButton.hidden = false;
       details.setAttribute("data-open", "");
       if (keyboard) play.focus({ preventScroll: true });
-      if (previousAbove && !reducedMotion.matches) {
-        window.setTimeout(() => { if (!closed) revealPanel(heading, player); }, 520);
-      } else {
-        revealPanel(heading, player);
-      }
+      if (previousAbove && !reducedMotion.matches) await previousClosed;
+      if (!closed) revealPanel(heading, player);
     });
     video.play().catch(() => { if (!closed) play.textContent = "Play"; });
     signals().then(records => {
