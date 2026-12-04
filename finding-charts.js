@@ -1,6 +1,8 @@
 function readSeries(table) {
   return Array.from(table.tBodies[0].rows, row => ({
+    row,
     id: row.dataset.series,
+    provider: row.dataset.provider,
     name: row.cells[0].textContent.trim(),
     color: row.style.getPropertyValue("--series-color"),
     points: Array.from(row.cells).slice(1).map(cell => ({
@@ -11,7 +13,7 @@ function readSeries(table) {
   }));
 }
 
-function drawPlot(canvas, plot, selected) {
+function drawPlot(canvas, plot, highlighted) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return [];
@@ -56,16 +58,16 @@ function drawPlot(canvas, plot, selected) {
   for (const [value, label] of xTicks(width)) ctx.fillText(label, x(value), bottom + 13);
   ctx.fillText(xLabel, (left + right) / 2, height - 9);
 
-  const active = selected ? plot.series.find(line => line.id === selected) : undefined;
-  const lines = active ? [...plot.series.filter(line => line !== active), active] : plot.series;
+  const lines = [...plot.series.filter(line => !highlighted.has(line)), ...highlighted];
   const targets = [];
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const line of lines) {
-    const muted = active && line !== active;
+    const active = highlighted.has(line);
+    const muted = highlighted.size > 0 && !active;
     ctx.globalAlpha = muted ? .19 : 1;
     ctx.strokeStyle = ctx.fillStyle = line.color.trim();
-    ctx.lineWidth = line === active ? 2.75 : 1.9;
+    ctx.lineWidth = active ? 2.75 : 1.9;
     ctx.beginPath();
     for (const [i, point] of line.points.entries()) {
       if (i === 0) ctx.moveTo(x(point.x), y(point.y));
@@ -153,15 +155,17 @@ function watchPlot(canvas, plot, select, tooltip) {
   if (!canvas.getContext("2d")) return;
   canvas.hidden = false;
   const updateTargets = attachPointTooltip(canvas, tooltip);
-  const draw = () => updateTargets(drawPlot(canvas, plot, select.value));
+  const draw = () => {
+    const selection = select.value;
+    const highlighted = new Set(plot.series.filter(line => line.id === selection || line.provider === selection));
+    for (const line of plot.series) {
+      line.row.toggleAttribute("data-highlighted", highlighted.has(line));
+    }
+    updateTargets(drawPlot(canvas, plot, highlighted));
+  };
   new ResizeObserver(draw).observe(canvas);
   select.parentElement.hidden = false;
-  select.addEventListener("change", () => {
-    for (const row of document.querySelectorAll("#search-budget-data tbody tr")) {
-      row.toggleAttribute("data-highlighted", row.dataset.series === select.value);
-    }
-    draw();
-  });
+  select.addEventListener("change", draw);
 }
 
 export function initializeFindingCharts() {
