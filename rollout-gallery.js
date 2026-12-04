@@ -5,7 +5,7 @@ const colors = ["#d1dceb", "#8fe6fd"];
 let dataRequest;
 
 function signals() {
-  dataRequest ??= fetch("./assets/rollout-curves.json?v=4").then(response => {
+  dataRequest ??= fetch("./assets/rollout-curves.json?v=5").then(response => {
     if (!response.ok) throw new Error("Could not load recorded trajectories");
     return response.json();
   }).catch(error => {
@@ -180,16 +180,17 @@ export function initializeRollouts() {
     openCards.delete(session.preview);
     session.details.removeAttribute("data-open");
     session.closeButton.hidden = true;
+    session.titleButton.setAttribute("aria-expanded", "false");
     session.preview.setAttribute("aria-expanded", "false");
-    session.preview.setAttribute("aria-label", session.playLabel);
-    session.preview.focus({ preventScroll: true });
+    session.preview.hidden = false;
+    session.titleButton.focus({ preventScroll: true });
     session.details.inert = true;
     session.stop();
     revealPanel(session.heading, session.preview);
     window.setTimeout(session.dispose, reducedMotion.matches ? 0 : 540);
   }
 
-  function open(card, preview) {
+  function open(card, preview, titleButton) {
     const details = card.querySelector(".rollout-details");
     const heading = card.querySelector("h4");
     const clip = card.dataset.clip;
@@ -218,10 +219,10 @@ export function initializeRollouts() {
     let displayedFrame = -1;
     const session = {
       preview,
+      titleButton,
       details,
       heading,
       closeButton,
-      playLabel: preview.getAttribute("aria-label"),
       stop() {
         closed = true;
         video.pause();
@@ -353,15 +354,16 @@ export function initializeRollouts() {
       if (!Number.isFinite(video.duration)) return;
       video.currentTime = video.duration * Number(seek.value) / 1000;
     });
-    video.src = "./assets/clips/" + clip + ".mp4?v=3";
+    video.src = "./assets/clips/" + clip + ".mp4?v=4";
     closeButton.setAttribute("aria-controls", details.id);
     closeButton.addEventListener("click", () => close(session));
 
     inner.replaceChildren(player);
     details.before(closeButton);
     details.inert = false;
+    titleButton.setAttribute("aria-expanded", "true");
     preview.setAttribute("aria-expanded", "true");
-    preview.setAttribute("aria-label", "Collapse " + title);
+    preview.hidden = true;
     requestAnimationFrame(() => {
       if (closed) return;
       closeButton.hidden = false;
@@ -385,10 +387,16 @@ export function initializeRollouts() {
 
   for (const card of document.querySelectorAll(".rollout-card")) {
     const preview = card.querySelector(".rollout-preview");
-    preview.addEventListener("click", () => {
+    const titleButton = card.querySelector(".rollout-title");
+    const toggle = () => {
       const session = openCards.get(preview);
       if (session) close(session);
-      else open(card, preview);
+      else open(card, preview, titleButton);
+    };
+    titleButton.addEventListener("click", toggle);
+    preview.addEventListener("click", () => {
+      toggle();
+      titleButton.focus({ preventScroll: true });
     });
     card.addEventListener("keydown", event => {
       const session = openCards.get(preview);

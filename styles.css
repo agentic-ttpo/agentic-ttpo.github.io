@@ -564,7 +564,20 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   line-height: 1.27;
   font-weight: 600;
 }
-.rollout-card:has(.rollout-preview[aria-expanded="true"]) .rollout-summary h4 { grid-column-end: 2; padding-inline-end: 23px; }
+.rollout-summary:has(.rollout-title[aria-expanded="true"]) h4 { grid-column-end: 2; }
+.rollout-title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.rollout-title:hover, .rollout-title:focus-visible { color: var(--sky); text-decoration: underline; text-underline-offset: .2em; }
+.rollout-title:focus-visible { outline: none; }
 .rollout-close.button {
   grid-area: 1 / 2;
   align-self: end;
@@ -590,30 +603,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   overflow: hidden;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
-.rollout-preview[aria-expanded="false"]:hover { border-color: #83c6e4; }
-.rollout-preview[aria-expanded="true"] {
-  grid-area: 1 / 1;
-  align-self: stretch;
-  aspect-ratio: auto;
-  margin-bottom: 7px;
-  border: 0;
-  transition: none;
-}
-@media (hover: hover) {
-  .rollout-summary:has(.rollout-preview[aria-expanded="true"]:hover) h4 { color: var(--sky); }
-}
-.rollout-preview[aria-expanded="true"]::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: 7px;
-  bottom: 4px;
-  width: 8px;
-  height: 8px;
-  border: solid var(--sky);
-  border-width: 0 1.5px 1.5px 0;
-  rotate: 225deg;
-}
-.rollout-preview[aria-expanded="true"] .rollout-play-icon { display: none; }
+.rollout-preview:hover { border-color: #83c6e4; }
 .rollout-play-icon {
   position: absolute;
   top: 50%;
@@ -699,7 +689,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .rollout-plot .plot-legend { gap: 4px 12px; font-size: .73rem; }
 .rollout-key-original { background: #d1dceb; }
 .rollout-key-refined { background: #8fe6fd; }
-.rollout-chart { display: block; width: 100%; height: clamp(140px, 21svh, 166px); }
+.rollout-chart { display: block; width: 100%; height: clamp(120px, 18svh, 146px); }
 .rollout-axis { min-height: 1.2em; text-align: center; font-size: .75rem; color: var(--muted); margin-top: -1px; }
 @container rollout (max-width: 290px) {
   .rollout-windows > div { display: grid; }
