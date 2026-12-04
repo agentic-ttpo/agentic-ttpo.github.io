@@ -164,7 +164,7 @@ function findPolicyTarget(curves, x, y, radius) {
     x: nearest.x,
     y: nearest.y,
     color: line.color,
-    values: [stepped ? "GPT Refine" : "Standalone", `Round ${round}`, ...rates],
+    values: [stepped ? "Agent Refine" : "Standalone", `Round ${round}`, ...rates],
   };
 }
 
