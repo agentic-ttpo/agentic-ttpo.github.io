@@ -34,7 +34,7 @@ const interactive = document.getElementById("demo");
 const loadDemo = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return;
   loadDemo.disconnect();
-  import("./demo.js?v=2").then(({ initializeDemo }) => initializeDemo()).catch((error) => {
+  import("./demo.js?v=3").then(({ initializeDemo }) => initializeDemo()).catch((error) => {
     const status = document.getElementById("original-status");
     status.textContent = "Simulation unavailable";
     status.dataset.state = "failed";

@@ -459,6 +459,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   padding: 2px 0 2px 14px;
   font-size: 1.08rem;
 }
+.demo-replay-mobile.button { display: none; }
 .demo-track {
   display: grid;
   grid-template-columns: minmax(0, 2.27fr) minmax(0, .91fr) minmax(0, .91fr);
@@ -533,7 +534,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   flex: 0 0 auto;
   font-size: .9rem;
 }
-.stage:not([data-active]) .stage-footer { visibility: hidden; }
+.stage-footer[inert] { opacity: 0; }
 .stage-edit-controls { justify-content: flex-end; }
 .stage-edit-controls .button.primary { background: var(--amber); color: #302012; }
 .stage-edit-controls .button.primary:hover { background: #f9d7ab; }
@@ -789,7 +790,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-body { display: grid; gap: clamp(18px, 2.5vw, 30px); padding: clamp(16px, 2.7vw, 32px); border-top: 1px solid #31485f; }
 .finding-split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(245px, 1fr); align-items: start; gap: clamp(16px, 3vw, 34px); }
 .finding-body > .finding-split + .finding-split { padding-top: clamp(18px, 2.5vw, 30px); border-top: 1px solid #31485f; }
-.finding-analysis h3, .finding-table caption, .finding-figure figcaption { font-size: clamp(1.01rem, 1.6vw, 1.18rem); font-weight: 600; line-height: 1.35; }
+.finding-analysis h3, .finding-table caption, .finding-figure figcaption, .search-depth-table-title { font-size: clamp(1.01rem, 1.6vw, 1.18rem); font-weight: 600; line-height: 1.35; }
 .finding-analysis p { color: #b5c6d8; line-height: 1.58; font-size: .93rem; margin-top: 9px; }
 .finding-analysis .text-link { margin-top: 13px; font-size: .83rem; line-height: 1.35; }
 .finding-table-scroll { min-width: 0; overflow-x: auto; scrollbar-color: #577c95 #101c2a; outline-offset: 3px; }
@@ -917,6 +918,9 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .search-depth-analysis p { color: var(--muted); font-size: clamp(1rem, 1.34vw, 1.12rem); line-height: 1.4; margin-top: 8px; }
 .search-depth-analysis p:first-child { margin-top: 0; }
 .search-depth-analysis strong { color: #dce8f4; font-weight: 600; }
+.search-depth-table { min-width: 0; }
+.search-depth-table-title { margin-bottom: 10px; }
+.search-depth-table-title span { color: var(--muted); font-weight: 400; white-space: nowrap; }
 .search-depth .finding-search-table { line-height: 1.3; }
 .search-depth .finding-search-table :is(th, td) { padding-block: 5px; }
 .search-depth-heading math,
@@ -982,6 +986,8 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .rollout-summary h4 { font-size: .86rem; }
   .section-heading { display: grid; gap: 14px; }
   .section-heading p:not(.section-label) { max-width: none; }
+  .demo-heading-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .demo-replay-mobile.button { display: inline-flex; min-height: 32px; margin-top: -8px; padding: 4px 2px; font-size: .8rem; }
   .demo-rail { overflow-x: auto; scroll-snap-type: x proximity; scrollbar-color: #577c95 #101c2a; }
   .demo-track { display: flex; gap: 10px; }
   .stage { flex: 0 0 min(92%, 590px); scroll-snap-align: center; }
