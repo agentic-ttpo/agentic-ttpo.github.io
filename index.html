@@ -444,7 +444,7 @@
                   </table>
                 </div>
                 <div class="finding-analysis">
-                  <h3>A single edit raises success across all three benchmarks</h3>
+                  <h3>Chunk-level edits are sufficient to improve success rates</h3>
                   <p>Single edits improve success over the base policies by 22.5 percentage points on LIBERO-Plus, 20.5 on RoboCasa, and 26.0 on randomized RoboTwin 2.0. On RoboTwin 2.0, a single edit also finishes 2.0 points ahead of full takeover.</p>
                   <p>Full takeover takes 1.5–5.3× as long per failure and costs 1.4–6.5× as much across the three panels.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Table 3 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
@@ -453,7 +453,7 @@
               <div class="finding-split">
                 <div class="finding-table-scroll" role="region" aria-label="Training-data ablation on a LIBERO-Plus drawer task" tabindex="0">
                   <table class="finding-table finding-training-table">
-                    <caption>Full takeover may generate out-of-distribution (OOD) data</caption>
+                    <caption>Full takeover generates out-of-distribution (OOD) data</caption>
                     <thead>
                       <tr><th scope="col">Training data</th><th scope="col">Seed scores (%)</th><th scope="col">Mean ± SD (%)</th></tr>
                     </thead>
@@ -470,7 +470,7 @@
                   </table>
                 </div>
                 <div class="finding-analysis">
-                  <h3>Expert demonstrations yield higher mean success</h3>
+                  <h3>Full takeover disrupts the training data</h3>
                   <p>On the drawer task, adding 200 LIBERO-Plus demonstrations to the 33 LIBERO demonstrations yields 81.3% mean success. Adding 49 successful takeover trajectories to the same base yields 40.7% mean success. Scores range from 20% to 66% across seeds, and the standard deviation rises from 2.3 to 23.4 percentage points.</p>
                   <p>With 50 LIBERO-Plus demonstrations, mean success is 59.3%. Replacing 25 of them with successful takeover trajectories lowers it to 57.3%, suggesting that full takeover data can hurt performance at the same training set size.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Table 2 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
@@ -534,7 +534,6 @@
                   </div>
                 </figure>
                 <div class="finding-analysis">
-                  <h3>Depth helps, with diminishing returns</h3>
                   <p>The search evaluation uses 200 LIBERO-Plus episodes with Fast-WAM. The base policy solves 135 on its own, and the eight agents search for local edits on the remaining 65.</p>
                   <p>All eight agents gain 5.0–11.5 percentage points from one to 16 attempts. Fable reaches 94.5% at eight attempts and holds that rate at 16. Haiku reaches 93.0% at $9.6.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 6 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
