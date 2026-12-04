@@ -630,7 +630,7 @@
             <summary>
               <span class="finding-summary">
                 <strong>Can a policy keep improving without forgetting?</strong>
-                <span>Compare five rounds of RoboCasa policy updates with and without KL regularization.</span>
+                <span>KL ablation on RoboCasa with <math><semantics><msub><mi>π</mi><mn>0.5</mn></msub><annotation encoding="application/x-tex">\pi_{0.5}</annotation></semantics></math></span>
               </span>
               <svg class="finding-preview" viewBox="0 0 96 44" aria-hidden="true" focusable="false">
                 <path d="M7 38h83" fill="none" stroke="#59748e" stroke-width="1.35" stroke-linecap="round"/>
@@ -644,7 +644,6 @@
             <div class="finding-body">
               <div class="finding-split">
                 <figure class="finding-figure">
-                  <figcaption>Policy updates on RoboCasa</figcaption>
                   <div class="finding-line-key">
                     <span style="--series-color: #86d9f8">With KL</span>
                     <span style="--series-color: #f3b789">Without KL</span>
@@ -654,7 +653,7 @@
                   <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Solid lines show standalone success. Dashed steps show success with GPT refinement." hidden></canvas>
                 </figure>
                 <div class="finding-analysis">
-                  <h3>KL sustains standalone gains across five rounds</h3>
+                  <h3>KL sustains standalone gains</h3>
                   <p>Forgetting shows up when the updated policy starts failing episodes it previously solved on its own. As those failures accumulate, standalone success falls.</p>
                   <p>Without KL, standalone success peaks at 76.5% in round 3 and drops to 72.0% in round 4 and 71.5% in round 5. GPT refinement for the same policy reaches 91.0% in round 4. With KL, standalone success rises or holds each round and reaches 74.0% in round 5.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 7 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
