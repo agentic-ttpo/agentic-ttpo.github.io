@@ -16,7 +16,7 @@ function readSearchSeries(table) {
 function drawPlot(canvas, plot, highlighted) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  if (!width || !height) return [];
+  if (!width || !height) return null;
 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(width * dpr);
@@ -111,7 +111,7 @@ function drawPlot(canvas, plot, highlighted) {
       }
     }
   }
-  return curves;
+  return { curves, top, bottom };
 }
 
 function findSearchTarget(curves, x, y, radius) {
@@ -144,7 +144,8 @@ function findSearchTarget(curves, x, y, radius) {
 
 function findPolicyTarget(curves, x, y, radius) {
   let nearest;
-  for (const { line, path } of curves) {
+  for (const curve of curves) {
+    const { path } = curve;
     for (let i = 1; i < path.length; i++) {
       const start = path[i - 1];
       const end = path[i];
@@ -157,23 +158,25 @@ function findPolicyTarget(curves, x, y, radius) {
       const py = start.y + t * dy;
       const distance = Math.hypot(px - x, py - y);
       if (distance <= radius) {
-        nearest = { line, point: t < .5 ? start.point : end.point, x: px, y: py };
+        nearest = curve;
         radius = distance;
       }
     }
   }
   if (!nearest) return;
-  const { line, point } = nearest;
-  const stepped = line.stepEnd !== undefined;
-  const round = point.x;
+  const sample = nearest.samples.reduce((closest, candidate) => (
+    Math.abs(candidate.x - x) < Math.abs(closest.x - x) ? candidate : closest
+  ));
+  const stepped = nearest.line.stepEnd !== undefined;
+  const round = sample.point.x;
   const rates = curves
     .filter(curve => (curve.line.stepEnd !== undefined) === stepped)
     .map(curve => `${curve.line.points[round - 1].y.toFixed(1)}%`);
   return {
-    key: point,
-    x: nearest.x,
-    y: nearest.y,
-    color: line.color,
+    key: sample.point,
+    round,
+    x: sample.x,
+    y: sample.y,
     values: [stepped ? "Agent Refine" : "Standalone", `Round ${round}`, ...rates],
   };
 }
@@ -181,13 +184,16 @@ function findPolicyTarget(curves, x, y, radius) {
 function attachPlotTooltip(canvas, tooltip, findTarget) {
   const frame = canvas.parentElement;
   const marker = frame.querySelector(".finding-plot-marker");
+  const guide = frame.querySelector(".finding-round-guide");
   const fields = tooltip.querySelectorAll("[data-point-value]");
   let curves = [];
   let shown;
 
   function hide() {
     shown = undefined;
-    tooltip.hidden = marker.hidden = true;
+    tooltip.hidden = true;
+    if (marker) marker.hidden = true;
+    if (guide) guide.hidden = true;
   }
 
   function inspect(event) {
@@ -200,16 +206,27 @@ function attachPlotTooltip(canvas, tooltip, findTarget) {
     if (target.key !== shown) {
       shown = target.key;
       fields.forEach((field, i) => { field.textContent = target.values[i]; });
-      marker.style.setProperty("--point-color", target.color);
-      tooltip.hidden = marker.hidden = false;
+      tooltip.hidden = false;
+      if (marker) {
+        marker.style.setProperty("--point-color", target.color);
+        marker.hidden = false;
+      }
+      if (guide) {
+        guide.dataset.round = target.round;
+        guide.hidden = false;
+      }
     }
 
     const x = target.x + canvas.clientLeft;
     const y = target.y + canvas.clientTop;
-    marker.style.left = `${x}px`;
-    marker.style.top = `${y}px`;
+    if (marker) {
+      marker.style.left = `${x}px`;
+      marker.style.top = `${y}px`;
+    }
+    if (guide) guide.style.left = `${x}px`;
     const right = frame.clientWidth - tooltip.offsetWidth - 6;
-    const bottom = frame.clientHeight - tooltip.offsetHeight - 6;
+    const plotBottom = guide ? guide.offsetTop + guide.offsetHeight : frame.clientHeight;
+    const bottom = plotBottom - tooltip.offsetHeight - 6;
     const left = x + 12 <= right ? x + 12 : x - tooltip.offsetWidth - 12;
     const top = y - tooltip.offsetHeight - 12;
     tooltip.style.left = `${Math.min(right, Math.max(6, left))}px`;
@@ -227,7 +244,11 @@ function attachPlotTooltip(canvas, tooltip, findTarget) {
   });
   canvas.addEventListener("pointercancel", hide);
   return drawn => {
-    curves = drawn;
+    curves = drawn?.curves ?? [];
+    if (guide && drawn) {
+      guide.style.top = `${drawn.top + canvas.clientTop}px`;
+      guide.style.height = `${drawn.bottom - drawn.top}px`;
+    }
     hide();
   };
 }

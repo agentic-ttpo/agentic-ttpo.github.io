@@ -173,31 +173,25 @@ function revealPanel(first, last = first) {
 
 export function initializeRollouts() {
   const template = document.getElementById("rollout-player-template");
-  let active;
+  const openCards = new WeakMap();
 
-  function close(session, returnToCard) {
+  function close(session) {
+    if (openCards.get(session.preview) !== session) return;
+    openCards.delete(session.preview);
     session.details.removeAttribute("data-open");
     session.closeButton.hidden = true;
     session.preview.setAttribute("aria-expanded", "false");
-    session.preview.inert = false;
-    if (returnToCard) session.preview.focus({ preventScroll: true });
+    session.preview.setAttribute("aria-label", session.playLabel);
+    session.preview.focus({ preventScroll: true });
     session.details.inert = true;
     session.stop();
-    if (returnToCard) revealPanel(session.heading, session.preview);
-    return new Promise(resolve => {
-      window.setTimeout(() => {
-        session.dispose();
-        resolve();
-      }, reducedMotion.matches ? 0 : 540);
-    });
+    revealPanel(session.heading, session.preview);
+    window.setTimeout(session.dispose, reducedMotion.matches ? 0 : 540);
   }
 
-  function open(card, keyboard) {
-    const preview = card.querySelector(".rollout-preview");
+  function open(card, preview) {
     const details = card.querySelector(".rollout-details");
     const heading = card.querySelector("h4");
-    const previousAbove = active && active.heading.getBoundingClientRect().top < heading.getBoundingClientRect().top - 3;
-    const previousClosed = active && close(active, false);
     const clip = card.dataset.clip;
     const title = heading.textContent;
     const inner = details.querySelector(".rollout-details-inner");
@@ -227,6 +221,7 @@ export function initializeRollouts() {
       details,
       heading,
       closeButton,
+      playLabel: preview.getAttribute("aria-label"),
       stop() {
         closed = true;
         video.pause();
@@ -240,7 +235,7 @@ export function initializeRollouts() {
         closeButton.remove();
       },
     };
-    active = session;
+    openCards.set(preview, session);
 
     function syncClock() {
       if (closed) return;
@@ -360,26 +355,18 @@ export function initializeRollouts() {
     });
     video.src = "./assets/clips/" + clip + ".mp4?v=3";
     closeButton.setAttribute("aria-controls", details.id);
-    closeButton.addEventListener("click", () => {
-      close(session, true);
-      active = null;
-    });
-    player.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeButton.click();
-    });
+    closeButton.addEventListener("click", () => close(session));
 
     inner.replaceChildren(player);
     details.before(closeButton);
     details.inert = false;
     preview.setAttribute("aria-expanded", "true");
-    preview.inert = true;
-    requestAnimationFrame(async () => {
+    preview.setAttribute("aria-label", "Collapse " + title);
+    requestAnimationFrame(() => {
       if (closed) return;
       closeButton.hidden = false;
       details.setAttribute("data-open", "");
-      if (keyboard) play.focus({ preventScroll: true });
-      if (previousAbove && !reducedMotion.matches) await previousClosed;
-      if (!closed) revealPanel(heading, player);
+      revealPanel(heading, player);
     });
     signals().then(records => {
       if (closed) return;
@@ -397,6 +384,18 @@ export function initializeRollouts() {
   }
 
   for (const card of document.querySelectorAll(".rollout-card")) {
-    card.querySelector(".rollout-preview").addEventListener("click", event => open(card, event.detail === 0));
+    const preview = card.querySelector(".rollout-preview");
+    preview.addEventListener("click", () => {
+      const session = openCards.get(preview);
+      if (session) close(session);
+      else open(card, preview);
+    });
+    card.addEventListener("keydown", event => {
+      const session = openCards.get(preview);
+      if (event.key === "Escape" && session) {
+        event.preventDefault();
+        close(session);
+      }
+    });
   }
 }

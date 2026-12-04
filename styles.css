@@ -564,7 +564,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   line-height: 1.27;
   font-weight: 600;
 }
-.rollout-card:has(> .rollout-close:not([hidden])) .rollout-summary h4 { grid-column-end: 2; }
+.rollout-card:has(.rollout-preview[aria-expanded="true"]) .rollout-summary h4 { grid-column-end: 2; padding-inline-end: 23px; }
 .rollout-close.button {
   grid-area: 1 / 2;
   align-self: end;
@@ -577,21 +577,42 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   line-height: 1.2;
 }
 .rollout-close span { font-size: 1.1rem; line-height: 1; }
-.rollout-preview, .rollout-details { grid-area: 2 / 1 / 3 / -1; align-self: start; }
+.rollout-poster, .rollout-preview, .rollout-details { grid-area: 2 / 1 / 3 / -1; align-self: start; }
+.rollout-poster { display: block; width: 100%; height: auto; aspect-ratio: 848 / 416; object-fit: cover; border-radius: 7px; }
 .rollout-preview {
   position: relative;
   min-width: 0;
   display: block;
   width: 100%;
+  aspect-ratio: 848 / 416;
   padding: 0;
-  background: #101c2c;
+  background: transparent;
   border: 1px solid #30455a;
   border-radius: 7px;
   overflow: hidden;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 .rollout-preview:hover { border-color: #83c6e4; }
-.rollout-preview img { display: block; width: 100%; height: auto; aspect-ratio: 848 / 416; object-fit: cover; }
+.rollout-preview[aria-expanded="true"] {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  aspect-ratio: auto;
+  margin-bottom: 7px;
+  border-color: transparent;
+}
+.rollout-preview[aria-expanded="true"]:hover { border-color: #426582; }
+.rollout-preview[aria-expanded="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 7px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--sky);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 225deg;
+}
+.rollout-preview[aria-expanded="true"] .rollout-play-icon { display: none; }
 .rollout-play-icon {
   position: absolute;
   top: 50%;
@@ -808,7 +829,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-plot { width: 100%; height: clamp(230px, 26vw, 300px); display: block; background: #0a1421; border: 1px solid #273d53; border-radius: 6px; }
 .finding-plot-frame { position: relative; }
 .finding-plot-frame .finding-plot { cursor: crosshair; }
-.finding-plot-marker, .finding-plot-tooltip { position: absolute; pointer-events: none; }
+.finding-plot-marker, .finding-round-guide, .finding-plot-tooltip { position: absolute; pointer-events: none; }
 .finding-plot-marker {
   width: 12px;
   height: 12px;
@@ -816,6 +837,25 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   border-radius: 50%;
   box-shadow: 0 0 0 2px #0a1421;
   translate: -50% -50%;
+}
+.finding-round-guide {
+  border-inline-start: 1px dashed #a5c3dfc2;
+  transition-property: none;
+  translate: -50% 0;
+}
+.finding-round-guide::after {
+  content: attr(data-round);
+  position: absolute;
+  top: calc(100% + 13px);
+  left: 0;
+  translate: -50% -50%;
+  min-width: 21px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #284760;
+  color: var(--ink);
+  text-align: center;
+  font: 600 12px/1.2 "Instrument Sans", sans-serif;
 }
 .finding-plot-tooltip {
   z-index: 1;
@@ -947,7 +987,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .header-inner { width: calc(100% - 34px); }
   .masthead nav { gap: 16px; }
   .masthead nav a { font-size: .86rem; }
-  .rollout-preview { border-radius: 5px; }
+  .rollout-poster, .rollout-preview { border-radius: 5px; }
   .rollout-summary h4 { font-size: .86rem; }
   .section-heading { display: grid; gap: 14px; }
   .section-heading p:not(.section-label) { max-width: none; }
