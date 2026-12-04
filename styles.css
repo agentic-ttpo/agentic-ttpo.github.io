@@ -273,7 +273,7 @@ h3 { font-weight: 600; }
   background: radial-gradient(ellipse at 22% 58%, #101c2b, #0a111b 73%);
   border-bottom: 1px solid #1e2d3e;
 }
-.overview > .shell { display: grid; gap: clamp(12px, 2.6svh, 24px); }
+.overview > .shell { display: grid; gap: clamp(12px, 2.25svh, 21px); }
 .overview h2 { font-size: clamp(1.8rem, min(3.15vw, 6.8svh), 3.4rem); line-height: 1.04; }
 .overview-grid {
   display: grid;
@@ -290,6 +290,7 @@ h3 { font-weight: 600; }
   font-weight: 600;
 }
 .authors sup, .affiliations sup { color: var(--sky); margin-left: 2px; }
+.author-mark { font-weight: 400; }
 .affiliations, .author-note { font-size: clamp(.78rem, 1.24vw, .875rem); color: var(--muted); line-height: 1.44; }
 .affiliations { margin-top: 7px; }
 .author-note { margin-top: 3px; }
@@ -298,7 +299,7 @@ h3 { font-weight: 600; }
 .abstract p { margin-top: 8px; color: #bacadc; line-height: 1.56; font-size: clamp(.9rem, 1.44vw, 1.125rem); }
 
 math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
-.method-map { --method-row-height: clamp(37px, 4.65svh, 43px); position: relative; isolation: isolate; padding: 47px clamp(11px, 1.55vw, 22px) 4px; }
+.method-map { --method-row-height: clamp(53px, 7.6svh, 70px); position: relative; isolation: isolate; padding: 47px clamp(11px, 1.55vw, 22px) 4px; }
 #method-connections { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .method-controls {
   position: absolute;
@@ -344,7 +345,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .method-node h4 { font-size: clamp(.88rem, 1.35vw, 1.12rem); font-weight: 600; margin: 0 0 4px; }
 .method-node p { color: var(--muted); font-size: clamp(.72rem, 1.02vw, .88rem); line-height: 1.28; }
 .method-task { display: grid; justify-items: center; align-content: center; text-align: center; }
-.method-camera { width: min(100%, clamp(74px, 13.9svh, 126px)); border-radius: 4px; aspect-ratio: 1; overflow: hidden; background: #0a1421; margin: 3px 0 5px; }
+.method-camera { width: min(100%, clamp(84px, 17svh, 152px)); border-radius: 4px; aspect-ratio: 1; overflow: hidden; background: #0a1421; margin: 3px 0 5px; }
 .method-camera video {
   display: block;
   width: 203.846%;
@@ -369,21 +370,47 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   line-height: 1.15;
   white-space: nowrap;
 }
+.method-track {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
 .method-trajectory {
   display: block;
-  grid-area: 2 / 1 / 3 / -1;
-  min-height: 0;
+  position: relative;
+  grid-area: 1 / 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
 }
 .method-outcome { grid-area: 1 / 3; font-size: clamp(.69rem, .92vw, .84rem); font-weight: 600; }
 .method-outcome.yes { color: var(--mint); }
 .method-outcome.no { color: var(--danger); }
-.method-phases { display: flex; justify-content: space-evenly; gap: 4px; min-width: 0; color: #b4c8de; font-size: clamp(.64rem, .83vw, .76rem); font-weight: 600; }
-.method-phases > span:nth-child(2) { color: #f5c18a; }
-.method-phases > span:nth-child(3) { color: #9de3fe; }
-.method-phase-key { display: none; }
-.method-preserved { text-align: center; color: #b4c8de; font-size: clamp(.64rem, .83vw, .76rem); }
+.method-chunk-shades, .method-chunk-labels, .method-chunk-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.method-chunk-shades { grid-area: 1 / 1; pointer-events: none; }
+.method-chunk-shades > span { border-radius: 4px; background: #a8bed32e; }
+.method-chunk-shades > span:nth-child(2) { background: #f5c18a35; }
+.method-chunk-shades > span:nth-child(3) { background: #9de3fe2b; }
+.method-chunk-labels, .method-chunk-key, .method-preserved {
+  color: #b4c8de;
+  font-size: clamp(.63rem, .83vw, .76rem);
+  line-height: 1.17;
+  text-align: center;
+}
+.method-chunk-labels, .method-preserved { grid-area: 2 / 1; padding-top: 2px; }
+.method-chunk-labels, .method-chunk-key { font-weight: 600; }
+.method-chunk-labels > span:nth-child(2), .method-chunk-key > span:nth-child(2) { color: #f5c18a; }
+.method-chunk-labels > span:nth-child(3), .method-chunk-key > span:nth-child(3) { color: #9de3fe; }
+.method-chunk-key { display: none; }
+.method-track-preserved .method-trajectory { border-radius: 4px; background: #a8bed317; }
 .method-rewards > div { display: flex; align-items: center; justify-content: center; padding-inline: 4px; }
 .method-rewards math { font-size: clamp(.82rem, 1.29vw, 1.08rem); }
 .method-reward-score { color: var(--mint); }
@@ -729,7 +756,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .metric-bar { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 920px) {
-  .method-map { --method-row-height: 39px; padding-block: 35px 4px; }
+  .method-map { --method-row-height: clamp(47px, 6.6svh, 54px); padding-block: 35px 4px; }
   .method-controls { grid-template-columns: minmax(0, 1fr) auto; }
   .method-update { grid-column: 1; padding-inline: 5px; }
   .method-nodes { grid-template-columns: minmax(0, .84fr) minmax(0, 1.48fr) minmax(0, .78fr); gap: 17px 15px; }
@@ -792,18 +819,20 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .method-rows > div > math { font-size: .87rem; }
   .method-rewards > div > math { font-size: clamp(.72rem, 3vw, .91rem); }
   .method-outcome { font-size: .65rem; }
-  .method-phases { gap: 2px; }
-}
-@media (max-width: 460px) {
-  .method-rows .method-phases { display: none; }
-  .method-phase-key { display: flex; width: fit-content; gap: 7px; margin-top: 3px; }
+  .method-chunk-labels { display: none; }
+  .method-chunk-key { display: grid; margin-top: 3px; }
+  .method-track-preserved { display: contents; }
+  .method-track-preserved .method-trajectory { grid-area: 2 / 1 / 3 / -1; }
+  .method-preserved { grid-area: 1 / 2; padding: 0; }
 }
 @media (max-height: 680px) and (min-width: 621px) {
   .section.overview { padding-block: 12px; }
   .overview > .shell { gap: 12px; }
   .overview h2 { font-size: clamp(1.8rem, min(3vw, 5.9svh), 3.15rem); }
-  .method-map { padding-block: 44px 2px; }
+  .method-map { --method-row-height: 38px; padding-block: 44px 2px; }
   .method-camera { width: min(100%, clamp(66px, 12svh, 102px)); }
+  .method-rows > div { grid-template-rows: 1fr; }
+  .method-track { grid-area: 1 / 2; }
 }
 @media (max-width: 580px) {
   :root { --nav-height: 83px; }

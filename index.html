@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=8">
-  <script type="module" src="./main.js?v=9"></script>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <script type="module" src="./main.js?v=10"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -35,11 +35,11 @@
         <p>Test-Time Policy Optimization<br>for Robot Learning</p>
         <a class="button primary" href="#demo">Try the interactive demo <i class="icon down" aria-hidden="true"></i></a>
       </div>
-      <div class="transfer" aria-label="A general-purpose agent sends corrections to an embodied foundation policy" role="img">
+      <div class="transfer" aria-label="A general-purpose agent sends trajectory refinements to an embodied foundation policy" role="img">
         <canvas id="transfer-canvas" aria-hidden="true"></canvas>
         <div class="transfer-labels" aria-hidden="true">
           <span>General-purpose agent</span>
-          <span>corrections <i class="icon" aria-hidden="true"></i></span>
+          <span>Refinement <i class="icon" aria-hidden="true"></i></span>
           <span>Embodied foundation policy</span>
         </div>
       </div>
@@ -49,15 +49,15 @@
       <div class="shell">
         <div class="overview-grid" data-reveal>
           <div class="overview-intro">
-            <h2 id="overview-title">Agentic test time policy optimization</h2>
+            <h2 id="overview-title">Agentic Test-Time Policy Optimization</h2>
             <div class="overview-byline">
               <div class="authors" aria-label="Authors and affiliations">
-                <span>Wenxuan Yuan<sup>1*</sup></span>
-                <span>Haoyu Wang<sup>2*</sup></span>
+                <span>Wenxuan Yuan<sup>1<span class="author-mark">*</span></sup></span>
+                <span>Haoyu Wang<sup>2<span class="author-mark">*</span></sup></span>
                 <span>Yiming Yang<sup>3</sup></span>
                 <span>Xiaohang Tang<sup>3</sup></span>
-                <span>Zhuo Sun<sup>4*†</sup></span>
-                <span>Xiaoyuan Cheng<sup>3*†</sup></span>
+                <span>Zhuo Sun<sup>4<span class="author-mark">*</span>†</sup></span>
+                <span>Xiaoyuan Cheng<sup>3<span class="author-mark">*</span>†</sup></span>
               </div>
               <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
               <p class="author-note">* Equal contribution. † Supervising authors.</p>
@@ -78,7 +78,7 @@
             </div>
             <div class="method-nodes">
               <div class="method-node method-task" data-method-node="task">
-                <h4>Simulated task</h4>
+                <h4>Simulation</h4>
                 <div class="method-camera">
                   <video id="method-video" poster="./assets/posters/faucet.webp?v=3" preload="none" muted playsinline aria-label="A robot turning on the faucet in RoboCasa"></video>
                 </div>
@@ -95,33 +95,50 @@
                 <div class="method-rows">
                   <div>
                     <math><semantics><msub><mi>τ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\tau_1</annotation></semantics></math><span class="method-outcome no">Failed</span>
-                    <canvas class="method-trajectory" data-action-trace="rollout-1" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <div class="method-track">
+                      <canvas class="method-trajectory" data-action-trace="rollout-1" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    </div>
                   </div>
                   <div>
                     <math><semantics><msub><mi>τ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\tau_2</annotation></semantics></math><span class="method-outcome yes">Success</span>
-                    <canvas class="method-trajectory" data-action-trace="rollout-2" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <div class="method-track">
+                      <canvas class="method-trajectory" data-action-trace="rollout-2" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    </div>
                   </div>
                   <div>
                     <math><semantics><msub><mi>τ</mi><mi>G</mi></msub><annotation encoding="application/x-tex">\tau_G</annotation></semantics></math><span class="method-outcome no">Failed</span>
-                    <canvas class="method-trajectory" data-action-trace="rollout-G" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <div class="method-track">
+                      <canvas class="method-trajectory" data-action-trace="rollout-G" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    </div>
                   </div>
                 </div>
               </div>
               <div class="method-node" data-method-node="refined">
                 <h4>Refined rollouts</h4>
-                <p>Agent-guided search <math><semantics><mrow><mo>×</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">\times J</annotation></semantics></math><span class="method-phases method-phase-key"><span>Prefix</span><span>Edit</span><span>Resume</span></span></p>
+                <p>Agent-guided search <math><semantics><mrow><mo>×</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">\times J</annotation></semantics></math><span class="method-chunk-key"><span>Prefix</span><span>Edit</span><span>Resume</span></span></p>
                 <div class="method-rows">
                   <div>
-                    <math><semantics><msubsup><mi>τ</mi><mn>1</mn><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_1</annotation></semantics></math><span class="method-phases"><span>Prefix</span><span>Edit</span><span>Resume</span></span><span class="method-outcome yes">Success</span>
-                    <canvas class="method-trajectory" data-action-trace="edit-1" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <math><semantics><msubsup><mi>τ</mi><mn>1</mn><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_1</annotation></semantics></math><span class="method-outcome yes">Success</span>
+                    <div class="method-track">
+                      <div class="method-chunk-shades" aria-hidden="true"><span></span><span></span><span></span></div>
+                      <canvas class="method-trajectory" data-action-trace="edit-1" role="img" aria-label="Schematic sequence of actions"></canvas>
+                      <div class="method-chunk-labels"><span>Prefix</span><span>Edit</span><span>Resume</span></div>
+                    </div>
                   </div>
                   <div>
-                    <math><semantics><msubsup><mi>τ</mi><mn>2</mn><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_2</annotation></semantics></math><span class="method-preserved">Preserved</span><span class="method-outcome yes">Success</span>
-                    <canvas class="method-trajectory" data-action-trace="rollout-2" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <math><semantics><msubsup><mi>τ</mi><mn>2</mn><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_2</annotation></semantics></math><span class="method-outcome yes">Success</span>
+                    <div class="method-track method-track-preserved">
+                      <canvas class="method-trajectory" data-action-trace="rollout-2" role="img" aria-label="Schematic sequence of actions"></canvas>
+                      <span class="method-preserved">Preserved</span>
+                    </div>
                   </div>
                   <div>
-                    <math><semantics><msubsup><mi>τ</mi><mi>G</mi><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_G</annotation></semantics></math><span class="method-phases"><span>Prefix</span><span>Edit</span><span>Resume</span></span><span class="method-outcome no">Failed</span>
-                    <canvas class="method-trajectory" data-action-trace="edit-G" role="img" aria-label="Schematic sequence of actions"></canvas>
+                    <math><semantics><msubsup><mi>τ</mi><mi>G</mi><mo>′</mo></msubsup><annotation encoding="application/x-tex">\tau&#x27;_G</annotation></semantics></math><span class="method-outcome no">Failed</span>
+                    <div class="method-track">
+                      <div class="method-chunk-shades" aria-hidden="true"><span></span><span></span><span></span></div>
+                      <canvas class="method-trajectory" data-action-trace="edit-G" role="img" aria-label="Schematic sequence of actions"></canvas>
+                      <div class="method-chunk-labels"><span>Prefix</span><span>Edit</span><span>Resume</span></div>
+                    </div>
                   </div>
                 </div>
               </div>

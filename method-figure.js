@@ -13,6 +13,7 @@ const actionTraces = {
   "edit-1": [.58, .34, .43, .47, .26, .39, .56, .31, .38],
   "edit-G": [.64, .44, .54, .36, .24, .43, .38, .63, .74],
 };
+const chunkColors = ["#a8bed3", "#f5c18a", "#9de3fe"];
 
 function drawActions(canvas, dpr) {
   const width = canvas.clientWidth;
@@ -25,32 +26,37 @@ function drawActions(canvas, dpr) {
   const key = canvas.dataset.actionTrace;
   const values = actionTraces[key];
   const edited = key.startsWith("edit-");
-  const radius = Math.min(3.1, height * .21, width * .052);
+  const radius = Math.min(3.4, height * .21, width * .052);
   const inset = radius + 2;
-  const color = index => !edited || index < 3 ? "#a8bed3" : index < 6 ? "#f5c18a" : "#9de3fe";
   const points = values.map((value, index) => ({
     x: inset + (width - 2 * inset) * index / (values.length - 1),
     y: 1 + (height - 2) * value,
     index,
   }));
 
-  ctx.lineWidth = 1.35;
-  for (let i = 1; i < points.length; i++) {
-    const previous = points[i - 1];
-    const current = points[i];
-    ctx.beginPath();
-    ctx.moveTo(previous.x, previous.y);
-    ctx.lineTo(current.x, current.y);
-    ctx.strokeStyle = color(current.index);
-    ctx.stroke();
+  ctx.strokeStyle = chunkColors[0];
+  if (edited) {
+    const chunks = ctx.createLinearGradient(0, 0, width, 0);
+    for (const [i, color] of chunkColors.entries()) {
+      chunks.addColorStop(i / chunkColors.length, color);
+      chunks.addColorStop((i + 1) / chunkColors.length, color);
+    }
+    ctx.strokeStyle = chunks;
   }
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (const { x, y } of points.slice(1)) ctx.lineTo(x, y);
+  ctx.stroke();
+
   for (const { x, y, index } of points) {
     if (width < 68 && index % 2) continue;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 2 * Math.PI);
     ctx.fillStyle = "#0d1a29";
     ctx.fill();
-    ctx.strokeStyle = color(index);
+    const chunk = edited ? Math.floor(x / width * chunkColors.length) : 0;
+    ctx.strokeStyle = chunkColors[chunk];
     ctx.stroke();
   }
 }
