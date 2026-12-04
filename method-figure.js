@@ -15,7 +15,7 @@ const actionTraces = {
 };
 const chunkColors = ["#a8bed3", "#f5c18a", "#9de3fe"];
 
-function drawActions(canvas, dpr) {
+function measureActions(canvas, dpr) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return;
@@ -23,41 +23,66 @@ function drawActions(canvas, dpr) {
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const key = canvas.dataset.actionTrace;
-  const values = actionTraces[key];
-  const edited = key.startsWith("edit-");
-  const radius = Math.min(3.4, height * .21, width * .052);
-  const inset = radius + 2;
-  const points = values.map((value, index) => ({
-    x: inset + (width - 2 * inset) * index / (values.length - 1),
-    y: 1 + (height - 2) * value,
-    index,
-  }));
+  const origin = canvas.getBoundingClientRect().left;
+  const chunks = [...canvas.parentElement.querySelectorAll(".method-chunk-shades > span")].map(band => {
+    const box = band.getBoundingClientRect();
+    return { left: box.left - origin, width: box.width };
+  });
+  if (!chunks.length) chunks.push({ left: 0, width });
+  const values = actionTraces[canvas.dataset.actionTrace];
+  const radius = Math.min(4.35, height * .235, width * .053);
+  const outline = Math.min(2.2, radius * .64);
+  const verticalInset = radius + outline / 2;
+  const horizontalInset = verticalInset + 1.5;
+  const actionsPerChunk = values.length / chunks.length;
+  const segments = chunks.map((chunk, index) => {
+    let actions = values.slice(index * actionsPerChunk, (index + 1) * actionsPerChunk);
+    if (chunk.width < 78 && actions.length > 3) actions = actions.filter((_, i) => i % 2 === 0);
+    const points = actions.map((value, i) => [
+      chunk.left + horizontalInset + (chunk.width - 2 * horizontalInset) * i / (actions.length - 1),
+      height / 2 + (height - 2 * verticalInset) * (value - .5) * 1.5,
+    ]);
+    return { points, color: chunkColors[index] };
+  });
+  const bridges = segments.slice(1).map((segment, index) => {
+    const [fromX, fromY] = segments[index].points.at(-1);
+    const [toX, toY] = segment.points[0];
+    const middle = (fromX + toX) / 2;
+    const path = new Path2D();
+    path.moveTo(fromX, fromY);
+    path.bezierCurveTo(middle, fromY, middle, toY, toX, toY);
+    return path;
+  });
+  return { ctx, width, height, segments, bridges, radius, outline };
+}
 
-  ctx.strokeStyle = chunkColors[0];
-  if (edited) {
-    const chunks = ctx.createLinearGradient(0, 0, width, 0);
-    for (const [i, color] of chunkColors.entries()) {
-      chunks.addColorStop(i / chunkColors.length, color);
-      chunks.addColorStop((i + 1) / chunkColors.length, color);
-    }
-    ctx.strokeStyle = chunks;
-  }
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(points[0].x, points[0].y);
-  for (const { x, y } of points.slice(1)) ctx.lineTo(x, y);
-  ctx.stroke();
+function drawActions({ ctx, width, height, segments, bridges, radius, outline }, time) {
+  ctx.clearRect(0, 0, width, height);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#9eb6cb";
+  ctx.lineWidth = Math.min(1.7, outline * .9);
+  ctx.setLineDash([.8, Math.max(3.1, radius * 1.2)]);
+  ctx.lineDashOffset = -time * 13;
+  for (const bridge of bridges) ctx.stroke(bridge);
+  ctx.setLineDash([]);
 
-  for (const { x, y, index } of points) {
-    if (width < 68 && index % 2) continue;
+  for (const { points, color } of segments) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.min(2.55, radius * .88);
     ctx.beginPath();
-    ctx.arc(x, y, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = "#0d1a29";
-    ctx.fill();
-    const chunk = edited ? Math.floor(x / width * chunkColors.length) : 0;
-    ctx.strokeStyle = chunkColors[chunk];
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
     ctx.stroke();
+
+    ctx.fillStyle = "#0d1a29";
+    ctx.lineWidth = outline;
+    for (const point of points) {
+      ctx.beginPath();
+      ctx.arc(...point, radius, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    }
   }
 }
 
@@ -157,17 +182,28 @@ export function initializeMethodFigure() {
   let width = 0;
   let height = 0;
   let edges = [];
+  let editedTraces = [];
   let stage = -1;
 
   function layout() {
     const bounds = map.getBoundingClientRect();
     width = bounds.width;
     height = bounds.height;
+    editedTraces = [];
+    if (!width || !height) {
+      edges = [];
+      return;
+    }
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    for (const graphic of actionCanvases) drawActions(graphic, dpr);
+    for (const graphic of actionCanvases) {
+      const trace = measureActions(graphic, dpr);
+      if (!trace) continue;
+      if (trace.bridges.length) editedTraces.push(trace);
+      else drawActions(trace, 0);
+    }
     function boundsOf(element) {
       const rect = element.getBoundingClientRect();
       const left = rect.left - bounds.left;
@@ -222,6 +258,7 @@ export function initializeMethodFigure() {
 
   function paint() {
     if (!edges.length) return;
+    for (const trace of editedTraces) drawActions(trace, time);
     const cycle = stageTimes.reduce((sum, value) => sum + value, 0);
     let progress = time % cycle;
     const searchStage = stageTimes.findIndex(duration => {

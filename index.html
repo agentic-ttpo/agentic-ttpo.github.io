@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=9">
-  <script type="module" src="./main.js?v=10"></script>
+  <link rel="stylesheet" href="./styles.css?v=10">
+  <script type="module" src="./main.js?v=11"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -29,7 +29,7 @@
   </header>
 
   <main>
-    <section class="hero" id="home" aria-labelledby="home-title">
+    <section class="hero" id="home" aria-labelledby="home-title" data-slide>
       <div class="hero-copy">
         <h1 id="home-title">Agentic <span>TTPO</span></h1>
         <p>Test-Time Policy Optimization<br>for Robot Learning</p>
@@ -45,7 +45,7 @@
       </div>
     </section>
 
-    <section class="section overview" id="overview" aria-labelledby="overview-title">
+    <section class="section overview" id="overview" aria-labelledby="overview-title" data-slide>
       <div class="shell">
         <div class="overview-grid" data-reveal>
           <div class="overview-intro">
@@ -87,7 +87,7 @@
               <div class="method-node method-policy" data-method-node="policy">
                 <h4>Policy</h4>
                 <math class="method-policy-symbol"><semantics><msub><mi>π</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\pi_k</annotation></semantics></math>
-                <p>Current round</p>
+                <p>round <math><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></p>
               </div>
               <div class="method-node" data-method-node="rollout">
                 <h4>Rollouts</h4>
@@ -157,7 +157,7 @@
       </div>
     </section>
 
-    <section class="section demo" id="demo" aria-labelledby="demo-title">
+    <section class="section demo" id="demo" aria-labelledby="demo-title" data-slide>
       <div class="shell">
         <div class="section-heading demo-heading" data-reveal>
           <div>

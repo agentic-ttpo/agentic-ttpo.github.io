@@ -1,7 +1,9 @@
 import { startTransfer } from "./transfer.js?v=2";
-import { initializeMethodFigure } from "./method-figure.js?v=6";
+import { initializeMethodFigure } from "./method-figure.js?v=7";
 import { initializeRollouts } from "./rollout-gallery.js?v=5";
+import { initializeSectionNavigation } from "./section-navigation.js";
 
+initializeSectionNavigation();
 startTransfer(document.getElementById("transfer-canvas"));
 initializeMethodFigure();
 initializeRollouts();
@@ -15,31 +17,6 @@ const reveal = new IntersectionObserver((entries) => {
   }
 }, { threshold: .085 });
 document.querySelectorAll("[data-reveal]").forEach((element) => reveal.observe(element));
-
-const sections = Array.from(document.querySelectorAll("main > section"));
-const links = Array.from(document.querySelectorAll(".masthead nav a"));
-let scrollUpdate = 0;
-let activeSection = "";
-function markSection() {
-  scrollUpdate = 0;
-  const readingLine = Math.min(innerHeight * .37, 290);
-  const section = sections.find((element) => {
-    const bounds = element.getBoundingClientRect();
-    return bounds.top <= readingLine && bounds.bottom > readingLine;
-  });
-  if (!section || section.id === activeSection) return;
-  activeSection = section.id;
-  for (const link of links) {
-    if (link.hash === "#" + activeSection) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  }
-}
-function onScroll() {
-  if (!scrollUpdate) scrollUpdate = requestAnimationFrame(markSection);
-}
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll);
-markSection();
 
 const sample = document.getElementById("trial-grid");
 for (const [outcome, count] of [["base", 4], ["gain", 16], ["none", 10]]) {
