@@ -3,183 +3,272 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Agentic TTPO improves a robot policy by testing local corrections in simulation and teaching the policy to execute on its own.">
-  <meta name="theme-color" content="#f6f3eb">
+  <meta name="description" content="Agentic TTPO teaches robot policies to recover from failures by searching for local corrections and learning from them.">
+  <meta name="theme-color" content="#080e17">
   <meta property="og:title" content="Agentic TTPO">
   <meta property="og:description" content="Agentic Hill Climbing: Test-Time Policy Optimization for Robot Learning.">
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
-  <link rel="preload" href="./assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./main.js"></script>
+  <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./main.js?v=2"></script>
 </head>
 <body>
-  <a class="skip-link" href="#overview">Skip to overview</a>
+  <a class="skip-link" href="#overview">Skip to the paper overview</a>
   <header class="masthead">
-    <a class="wordmark" href="#home" aria-label="Agentic TTPO, home"><span class="wordmark-mark" aria-hidden="true"></span>Agentic TTPO</a>
-    <nav aria-label="Sections">
-      <a href="#overview">Overview</a>
-      <a href="#demo">Demo</a>
-      <a href="#results">Results</a>
-      <a href="#findings">Findings</a>
-    </nav>
-    <a class="paper-link" href="https://arxiv.org/abs/2612.05579">Paper <span class="arrow-up-right" aria-hidden="true"></span></a>
+    <div class="header-inner">
+      <a class="wordmark" href="#home"><span class="brand-mark" aria-hidden="true"></span>Agentic TTPO</a>
+      <nav aria-label="Sections">
+        <a href="#overview">Overview</a>
+        <a href="#demo">Interactive demo</a>
+        <a href="#results">Results</a>
+        <a href="#findings">Findings</a>
+      </nav>
+      <a class="paper-link" href="https://arxiv.org/abs/2612.05579">Paper <i class="icon external" aria-hidden="true"></i></a>
+    </div>
   </header>
 
   <main>
-    <section id="home" class="screen hero" aria-labelledby="home-title">
-      <div class="shell hero-grid">
-        <div class="hero-copy">
-          <h1 id="home-title">Agentic <span>TTPO</span></h1>
-          <p class="hero-subtitle">Test-Time Policy Optimization<br class="wide-only"> for Robot Learning</p>
-          <div class="hero-actions">
-            <a class="button primary" href="#demo">Try the interactive demo <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="#overview">About the paper <span aria-hidden="true">↓</span></a>
-          </div>
+    <section class="hero" id="home" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <h1 id="home-title">Agentic <span>TTPO</span></h1>
+        <p>Test-Time Policy Optimization<br>for Robot Learning</p>
+        <a class="button primary" href="#demo">Try the interactive demo <i class="icon down" aria-hidden="true"></i></a>
+      </div>
+      <div class="transfer" aria-label="A general-purpose agent transfers trajectory corrections to an embodied foundation policy" role="img">
+        <canvas id="transfer-canvas" aria-hidden="true"></canvas>
+        <div class="transfer-labels" aria-hidden="true">
+          <span>General-purpose agent</span>
+          <span>Trajectory corrections <i class="icon" aria-hidden="true"></i></span>
+          <span>Embodied foundation policy</span>
         </div>
-        <figure class="hero-photo">
-          <img src="./assets/drawer-hero.webp" alt="A real robot gripper pulling open an orange drawer on a white workbench" width="608" height="599" fetchpriority="high">
-          <figcaption><span>Real-robot rollout</span><span>NexArm</span></figcaption>
-        </figure>
       </div>
     </section>
 
-    <section id="overview" class="screen overview" aria-labelledby="overview-title">
+    <section class="section overview" id="overview" aria-labelledby="overview-title">
       <div class="shell">
-        <div class="overview-grid">
+        <div class="overview-grid" data-reveal>
           <div>
-            <h2 id="overview-title">A policy that learns from its mistakes.</h2>
-            <p class="paper-title">Agentic Hill Climbing: Test-Time Policy Optimization for Robot Learning</p>
+            <h2 id="overview-title">Agentic Hill Climbing</h2>
+            <p class="paper-title">Test-Time Policy Optimization for Robot Learning</p>
             <div class="authors" aria-label="Authors and affiliations">
-              <p>Wenxuan Yuan<sup>1*</sup> <span>Haoyu Wang<sup>2*</sup></span> <span>Yiming Yang<sup>3</sup></span></p>
-              <p>Xiaohang Tang<sup>3</sup> <span>Zhuo Sun<sup>4*†</sup></span> <span>Xiaoyuan Cheng<sup>3*†</sup></span></p>
+              <span>Wenxuan Yuan<sup>1*</sup></span>
+              <span>Haoyu Wang<sup>2*</sup></span>
+              <span>Yiming Yang<sup>3</sup></span>
+              <span>Xiaohang Tang<sup>3</sup></span>
+              <span>Zhuo Sun<sup>4*†</sup></span>
+              <span>Xiaoyuan Cheng<sup>3*†</sup></span>
             </div>
             <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
             <p class="author-note">* Equal contribution. † Supervising authors.</p>
           </div>
           <div class="abstract">
             <h3>Abstract</h3>
-            <p>Robot policies can act in real time, yet a missed grasp or an awkward contact can derail an otherwise competent attempt. General-purpose agents can propose a fix, but asking one for each action adds latency. Agentic TTPO moves that reasoning into policy improvement. An agent builds a simulator, replays a failure, edits a short action segment, and hands control back to the original policy. A task rubric scores the resulting behavior. The policy learns from the corrections and runs independently at deployment.</p>
-            <a class="text-link" href="https://arxiv.org/abs/2612.05579">Read the paper on arXiv <span class="arrow-up-right" aria-hidden="true"></span></a>
+            <p>A robot can have the skills to finish a task and still fail because of a single bad action. Agentic TTPO uses a general-purpose agent to replay these failures, search for a local correction, and return control to the policy. The policy learns from the resulting experience and runs independently at deployment.</p>
+            <a class="text-link" href="https://arxiv.org/abs/2612.05579">Read the paper <i class="icon external" aria-hidden="true"></i></a>
           </div>
         </div>
-        <div class="method-strip" aria-label="Method overview">
-          <div><h3>Experience</h3><p>Run the current policy and record where it fails.</p></div>
-          <div><h3>Imagination</h3><p>Replay the failure, edit one segment, and test what follows.</p></div>
-          <div><h3>Learning</h3><p>Use the rubric to update the policy and deploy it on its own.</p></div>
+        <div class="method-flow" aria-label="Methods" data-reveal>
+          <article><span class="method-phase">Experience</span><h3>Collect failures</h3><p>Run the current policy and record where its behavior breaks down.</p></article>
+          <article><span class="method-phase">Imagination</span><h3>Edit and resume</h3><p>Build a simulator, replay the prefix, and let the policy continue after a short correction.</p></article>
+          <article><span class="method-phase">Learning</span><h3>Update the policy</h3><p>Score the refined behavior with a task rubric and learn from the corrections.</p></article>
         </div>
       </div>
     </section>
 
-    <section id="demo" class="screen demo" aria-labelledby="demo-title">
+    <section class="section demo" id="demo" aria-labelledby="demo-title">
       <div class="shell">
-        <div class="section-heading demo-heading">
-          <h2 id="demo-title">Edit the approach.</h2>
-          <p>Play the role of the agent. Edit the approach and pull, then see how the policy uses your correction on a new drawer layout.</p>
+        <div class="section-heading demo-heading" data-reveal>
+          <div>
+            <p class="section-label">Interactive simulation</p>
+            <h2 id="demo-title">Edit a failed rollout</h2>
+          </div>
+          <p class="task-instruction">Pick up the bowl and place it in the drawer.</p>
         </div>
-        <div class="workbench" id="workbench">
-          <div class="edit-view" id="edit-view">
-            <div class="view-header">
-              <strong>Drawer task</strong>
-              <span>Interactive illustration</span>
-            </div>
-            <div class="canvas-stage">
-              <canvas id="edit-canvas" width="760" height="406" aria-label="Top-down drawer simulation. Adjust the move using the two sliders." role="img"></canvas>
-              <div id="edit-waypoint" class="edit-waypoint" aria-hidden="true"></div>
-            </div>
-            <div class="key"><span><i class="key-gray"></i> Original approach</span><span><i class="key-orange"></i> Your edit</span><span><i class="key-blue"></i> Policy resumes</span></div>
+
+        <div class="demo-rail" id="demo-rail" data-reveal>
+          <div class="demo-track" id="demo-track" data-phase="original">
+            <article class="stage" data-stage="original" data-active aria-labelledby="original-title">
+              <header class="stage-header">
+                <h3 id="original-title">Original rollout</h3>
+                <span class="stage-status" id="original-status" data-state="ready">Ready</span>
+              </header>
+              <div class="stage-view">
+                <canvas id="original-view" aria-label="The robot opens the drawer, then fails to grasp the bowl." role="img"></canvas>
+                <div class="stage-progress" aria-hidden="true"><span id="original-progress"></span></div>
+              </div>
+              <footer class="stage-footer" id="original-controls">
+                <button class="button quiet" id="replay-original" type="button" disabled>Play rollout</button>
+                <button class="button primary" id="begin-edit" type="button" disabled>Edit trajectory <i class="icon" aria-hidden="true"></i></button>
+              </footer>
+            </article>
+
+            <article class="stage" data-stage="edit" aria-labelledby="edit-title">
+              <header class="stage-header">
+                <h3 id="edit-title">Action edit</h3>
+                <span class="stage-status" id="edit-status" data-state="idle">Waiting</span>
+              </header>
+              <div class="stage-view">
+                <canvas id="edit-view" aria-label="Adjustable gripper over the bowl." role="img"></canvas>
+              </div>
+              <footer class="stage-footer stage-edit-controls" id="edit-controls" inert>
+                <div class="gripper-control">
+                  <div class="offset-heading"><label for="gripper-offset">Horizontal position</label><output id="gripper-reading" for="gripper-offset">0 mm</output></div>
+                  <input id="gripper-offset" type="range" min="-450" max="450" value="0" step="5">
+                </div>
+                <button class="button primary" id="resume-policy" type="button">Resume policy <i class="icon" aria-hidden="true"></i></button>
+              </footer>
+            </article>
+
+            <article class="stage" data-stage="resume" aria-labelledby="resume-title">
+              <header class="stage-header">
+                <h3 id="resume-title" tabindex="-1">Policy continuation</h3>
+                <span class="stage-status" id="resume-status" data-state="idle" role="status">Waiting</span>
+              </header>
+              <div class="stage-view">
+                <canvas id="resume-view" aria-label="The simulated policy continues from the edited gripper position." role="img"></canvas>
+                <div class="stage-progress" aria-hidden="true"><span id="resume-progress"></span></div>
+              </div>
+              <footer class="stage-footer stage-final-controls" id="resume-controls" inert>
+                <span class="outcome" id="outcome" role="status"></span>
+                <button class="button outline" id="retry-edit" type="button" disabled>Retry edit <i class="icon back" aria-hidden="true"></i></button>
+              </footer>
+            </article>
           </div>
-          <div class="compare-view" id="compare-view" hidden>
-            <div class="view-header">
-              <strong>Independent rollout</strong>
-              <span>Interactive illustration</span>
-            </div>
-            <div class="comparison-lanes">
-              <div><h3>Original policy</h3><canvas id="before-canvas" width="760" height="406" aria-label="Original policy rollout" role="img"></canvas><p id="before-outcome"></p></div>
-              <div><h3>Updated policy</h3><canvas id="after-canvas" width="760" height="406" aria-label="Updated policy rollout" role="img"></canvas><p id="after-outcome"></p></div>
-            </div>
-            <div class="toy-summary" id="toy-summary"></div>
+        </div>
+        <noscript><p>Enable JavaScript to use the interactive simulation.</p></noscript>
+      </div>
+    </section>
+
+    <section class="section results" id="results" aria-labelledby="results-title">
+      <div class="shell">
+        <div class="section-heading results-heading" data-reveal>
+          <div>
+            <p class="section-label">Evaluation</p>
+            <h2 id="results-title">Experimental results</h2>
           </div>
-          <div class="control-pane">
-            <div class="control-header"><h3 id="control-title">Your correction</h3><button type="button" class="subtle-button" id="reset-demo">Reset</button></div>
-            <div id="edit-controls">
-              <p class="control-instruction">Drag the orange waypoint or use the sliders to reach the handle and pull the drawer open.</p>
-              <div class="range-row">
-                <label for="offset">Sideways offset</label><output for="offset" id="offset-value">0 mm</output>
-                <input type="range" id="offset" min="-38" max="12" step="1" value="0">
-              </div>
-              <div class="range-row">
-                <label for="pull">Pull distance</label><output for="pull" id="pull-value">43 mm</output>
-                <input type="range" id="pull" min="12" max="55" step="1" value="43">
-              </div>
-              <div class="demo-actions">
-                <button type="button" class="button primary" id="test-edit">Test edit</button>
-                <button type="button" class="button outline" id="learn-edit" disabled>Learn from edit</button>
-              </div>
+          <p>Watch the original and refined rollouts side by side. Each task plays directly below.</p>
+        </div>
+
+        <div class="video-groups">
+          <section class="video-group" aria-labelledby="real-title" data-reveal>
+            <h3 id="real-title">Real robot <span>NexArm</span></h3>
+            <div class="video-grid">
+              <figure class="video-card">
+                <video aria-label="Open the drawer comparison" poster="./assets/posters/drawer.webp" src="./assets/clips/drawer.mp4" preload="none" controls playsinline></video>
+                <figcaption>Open the drawer</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Close the square box comparison" poster="./assets/posters/box.webp" src="./assets/clips/box.mp4" preload="none" controls playsinline></video>
+                <figcaption>Close the square box</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Cover the circular opening comparison" poster="./assets/posters/cover.webp" src="./assets/clips/cover.mp4" preload="none" controls playsinline></video>
+                <figcaption>Cover the circular opening</figcaption>
+              </figure>
             </div>
-            <div id="compare-controls" hidden>
-              <p class="control-instruction">The toy policy has stored your correction. Try it on a different drawer layout.</p>
-              <label for="layout">Test layout</label>
-              <select id="layout">
-                <option value="0">Drawer shifted left</option>
-                <option value="1">Drawer shifted right</option>
-                <option value="2">Shallow offset</option>
-                <option value="3">Far offset</option>
-              </select>
-              <div class="demo-actions">
-                <button type="button" class="button primary" id="run-policies">Run both policies</button>
-              </div>
+          </section>
+
+          <section class="video-group" aria-labelledby="libero-title" data-reveal>
+            <h3 id="libero-title">LIBERO-Plus</h3>
+            <div class="video-grid">
+              <figure class="video-card">
+                <video aria-label="Place both mugs on the plate comparison" poster="./assets/posters/mugs.webp" src="./assets/clips/mugs.mp4" preload="none" controls playsinline></video>
+                <figcaption>Place both mugs on the plate</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Put cream cheese and butter in the basket comparison" poster="./assets/posters/butter.webp" src="./assets/clips/butter.mp4" preload="none" controls playsinline></video>
+                <figcaption>Put cream cheese and butter in the basket</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Place the bowl on the cabinet comparison" poster="./assets/posters/bowl.webp" src="./assets/clips/bowl.mp4" preload="none" controls playsinline></video>
+                <figcaption>Place the bowl on the cabinet</figcaption>
+              </figure>
             </div>
-            <div class="demo-feedback" id="demo-feedback" role="status" aria-live="polite"><strong>Rubric pending</strong><p>Test a candidate to see whether it reaches the handle and opens the drawer.</p></div>
-          </div>
+          </section>
+
+          <section class="video-group" aria-labelledby="robocasa-title" data-reveal>
+            <h3 id="robocasa-title">RoboCasa</h3>
+            <div class="video-grid">
+              <figure class="video-card">
+                <video aria-label="Close the microwave door comparison" poster="./assets/posters/microwave.webp" src="./assets/clips/microwave.mp4" preload="none" controls playsinline></video>
+                <figcaption>Close the microwave door</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Position the mug under the coffee dispenser comparison" poster="./assets/posters/coffee.webp" src="./assets/clips/coffee.mp4" preload="none" controls playsinline></video>
+                <figcaption>Position the mug under the coffee dispenser</figcaption>
+              </figure>
+              <figure class="video-card">
+                <video aria-label="Turn on the faucet comparison" poster="./assets/posters/faucet.webp" src="./assets/clips/faucet.mp4" preload="none" controls playsinline></video>
+                <figcaption>Turn on the faucet</figcaption>
+              </figure>
+            </div>
+          </section>
+        </div>
+
+        <div class="quantitative" data-reveal>
+          <section class="result-panel" aria-labelledby="sim-chart-title">
+            <h3 id="sim-chart-title">Standalone success in simulation</h3>
+            <div class="plot-legend"><span><i class="legend-base"></i> Base policy</span><span><i class="legend-gain"></i> Gain after Agentic TTPO</span></div>
+            <div class="metric-row" style="--base:66.4%; --after:89.4%">
+              <div class="metric-heading"><strong>LIBERO-Plus</strong><span>Fast-WAM</span></div>
+              <div class="metric-bar" aria-hidden="true"></div>
+              <div class="metric-values"><span>66.4%</span><i class="icon" aria-label="to" role="img"></i><strong>89.4%</strong></div>
+            </div>
+            <div class="metric-row" style="--base:61.5%; --after:74%">
+              <div class="metric-heading"><strong>RoboCasa</strong><span>π<sub>0.5</sub></span></div>
+              <div class="metric-bar" aria-hidden="true"></div>
+              <div class="metric-values"><span>61.5%</span><i class="icon" aria-label="to" role="img"></i><strong>74.0%</strong></div>
+            </div>
+            <div class="metric-row" style="--base:49.5%; --after:56.5%">
+              <div class="metric-heading"><strong>RoboTwin 2.0</strong><span>π<sub>0.5</sub> · randomized</span></div>
+              <div class="metric-bar" aria-hidden="true"></div>
+              <div class="metric-values"><span>49.5%</span><i class="icon" aria-label="to" role="img"></i><strong>56.5%</strong></div>
+            </div>
+          </section>
+
+          <section class="result-panel real-panel" aria-labelledby="real-chart-title">
+            <h3 id="real-chart-title">Matched trials on the real robot</h3>
+            <div class="real-counts">
+              <div><strong>4<span>/30</span></strong><span>Continued SFT</span></div>
+              <i class="icon" aria-label="to" role="img"></i>
+              <div><strong>20<span>/30</span></strong><span>Agentic TTPO</span></div>
+            </div>
+            <div class="trial-grid" id="trial-grid" aria-hidden="true"></div>
+            <div class="plot-legend"><span><i class="legend-base"></i> Both succeed</span><span><i class="legend-gain"></i> Only TTPO succeeds</span><span><i class="legend-empty"></i> Both fail</span></div>
+          </section>
         </div>
       </div>
     </section>
 
-    <section id="results" class="screen results" aria-labelledby="results-title">
+    <section class="section findings" id="findings" aria-labelledby="findings-title">
       <div class="shell">
-        <div class="section-heading">
-          <h2 id="results-title">Recorded comparisons.</h2>
-          <p>Each video pairs a failed attempt with an agent-refined attempt. The policy supplies the continuation after the edited segment.</p>
+        <div class="section-heading" data-reveal>
+          <h2 id="findings-title">What the experiments show</h2>
         </div>
-        <div class="gallery-tabs" role="tablist" aria-label="Video environments">
-          <button type="button" role="tab" id="tab-real" aria-controls="gallery-panel" aria-selected="true" data-gallery="real">Real robot</button>
-          <button type="button" role="tab" id="tab-libero" aria-controls="gallery-panel" aria-selected="false" tabindex="-1" data-gallery="libero">LIBERO-Plus</button>
-          <button type="button" role="tab" id="tab-robocasa" aria-controls="gallery-panel" aria-selected="false" tabindex="-1" data-gallery="robocasa">RoboCasa</button>
+        <div class="finding-grid" data-reveal>
+          <article>
+            <strong class="finding-value">≤3.5 pp</strong>
+            <h3>One edit recovers most of the gain</h3>
+            <p>On all three simulators, local edits stayed within 3.5 percentage points of full takeover. Takeover took 1.5–5.3× as long.</p>
+          </article>
+          <article>
+            <strong class="finding-value">+5–11.5 pp</strong>
+            <h3>More search improves refinement</h3>
+            <p>Across eight agents, increasing the search budget from one to sixteen attempts raised assisted success. This compute is spent before deployment.</p>
+          </article>
+          <article>
+            <h3>Learning still limits deployment gains</h3>
+            <p>The agent could keep finding better corrections while standalone success plateaued. Unconstrained policy updates could also erase previously learned skills.</p>
+            <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Read the analysis and limitations <i class="icon external" aria-hidden="true"></i></a>
+          </article>
         </div>
-        <div id="gallery-panel" role="tabpanel" aria-labelledby="tab-real" class="gallery">
-          <noscript><p>Enable JavaScript to browse the recorded videos.</p></noscript>
-        </div>
-      </div>
-    </section>
-
-    <section id="findings" class="screen findings" aria-labelledby="findings-title">
-      <div class="shell">
-        <div class="section-heading">
-          <h2 id="findings-title">What the experiments show.</h2>
-          <p>Success measured with the updated policy running independently.</p>
-        </div>
-        <div class="result-numbers">
-          <div><h3>LIBERO-Plus</h3><strong>66.4% <span class="arrow-right" role="img" aria-label="to"></span> 89.4%</strong><p>Fast-WAM</p></div>
-          <div><h3>RoboCasa</h3><strong>61.5% <span class="arrow-right" role="img" aria-label="to"></span> 74.0%</strong><p>π<sub>0.5</sub></p></div>
-          <div><h3>RoboTwin 2.0</h3><strong>49.5% <span class="arrow-right" role="img" aria-label="to"></span> 56.5%</strong><p>π<sub>0.5</sub>, randomized</p></div>
-          <div><h3>Real robot</h3><strong>4/30 <span class="arrow-right" role="img" aria-label="to"></span> 20/30</strong><p>Continued SFT and TTPO, on matched starting arrangements</p></div>
-        </div>
-        <div class="finding-grid">
-          <article><h3>One edit is often enough.</h3><p>Single-chunk edits stayed within 3.5 percentage points of controlling the rest of the rollout across three simulators. Full takeover took 1.5–5.3× as long, and its trajectories did not reliably improve training.</p></article>
-          <article><h3>More search can find better corrections.</h3><p>Raising the search budget from one to sixteen attempts improved assisted success by 5–11.5 percentage points across eight agents. This compute was spent during refinement, before deployment.</p></article>
-          <article><h3>Learning is still the bottleneck.</h3><p>Search kept improving in some rounds while the standalone policy plateaued. Without a constraint on the update, the policy could lose previously learned skills. Single-segment edits also leave failures that require wider changes.</p></article>
-        </div>
-        <p class="closing">Future work includes choosing what a policy should practice next, building richer simulated scenes, and retaining skills across repeated updates.</p>
-        <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Experiments, analysis, and limitations <span class="arrow-up-right" aria-hidden="true"></span></a>
       </div>
     </section>
   </main>
 
-  <dialog id="video-dialog" aria-labelledby="video-title">
-    <div class="video-header"><h2 id="video-title"></h2><button type="button" id="close-video" class="subtle-button">Close <span aria-hidden="true">×</span></button></div>
-    <video id="comparison-video" controls playsinline preload="metadata"></video>
-    <a class="text-link" id="video-file" href="">Open the video file <span class="arrow-up-right" aria-hidden="true"></span></a>
-  </dialog>
+  <footer class="site-footer">
+    <div class="shell"><a class="wordmark" href="#home"><span class="brand-mark" aria-hidden="true"></span>Agentic TTPO</a><a class="text-link" href="#home">Back to top <i class="icon up" aria-hidden="true"></i></a></div>
+  </footer>
 </body>
 </html>
