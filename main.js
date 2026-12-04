@@ -1,5 +1,5 @@
 import { startTransfer } from "./transfer.js?v=2";
-import { initializeMethodFigure } from "./method-figure.js?v=2";
+import { initializeMethodFigure } from "./method-figure.js?v=3";
 import { initializeRollouts } from "./rollout-gallery.js?v=5";
 
 startTransfer(document.getElementById("transfer-canvas"));

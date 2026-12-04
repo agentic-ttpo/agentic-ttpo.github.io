@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script type="module" src="./main.js?v=6"></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script type="module" src="./main.js?v=7"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -47,29 +47,27 @@
 
     <section class="section overview" id="overview" aria-labelledby="overview-title">
       <div class="shell">
-        <div class="overview-head" data-reveal>
-          <div>
-            <h2 id="overview-title">Agentic Hill Climbing</h2>
-            <p class="paper-title">Test-Time Policy Optimization for Robot Learning</p>
-          </div>
-          <a class="text-link" href="https://arxiv.org/abs/2612.05579">Read the paper <i class="icon external" aria-hidden="true"></i></a>
-        </div>
-
         <div class="overview-grid" data-reveal>
-          <div>
-            <div class="authors" aria-label="Authors and affiliations">
-              <span>Wenxuan Yuan<sup>1*</sup></span>
-              <span>Haoyu Wang<sup>2*</sup></span>
-              <span>Yiming Yang<sup>3</sup></span>
-              <span>Xiaohang Tang<sup>3</sup></span>
-              <span>Zhuo Sun<sup>4*†</sup></span>
-              <span>Xiaoyuan Cheng<sup>3*†</sup></span>
+          <div class="overview-intro">
+            <h2 id="overview-title">Agentic Hill Climbing: <span>Test-Time</span> Policy Optimization for Robot Learning</h2>
+            <div class="overview-byline">
+              <div class="authors" aria-label="Authors and affiliations">
+                <span>Wenxuan Yuan<sup>1*</sup></span>
+                <span>Haoyu Wang<sup>2*</sup></span>
+                <span>Yiming Yang<sup>3</sup></span>
+                <span>Xiaohang Tang<sup>3</sup></span>
+                <span>Zhuo Sun<sup>4*†</sup></span>
+                <span>Xiaoyuan Cheng<sup>3*†</sup></span>
+              </div>
+              <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
+              <p class="author-note">* Equal contribution. † Supervising authors.</p>
             </div>
-            <p class="affiliations"><sup>1</sup> Nanyang Technological University · <sup>2</sup> Shanghai Jiao Tong University<br><sup>3</sup> University College London · <sup>4</sup> Shanghai University of Finance and Economics</p>
-            <p class="author-note">* Equal contribution. † Supervising authors.</p>
           </div>
           <div class="abstract">
-            <h3>Abstract</h3>
+            <div class="abstract-heading">
+              <h3>Abstract</h3>
+              <a class="text-link" href="https://arxiv.org/abs/2612.05579">Read the paper <i class="icon external" aria-hidden="true"></i></a>
+            </div>
             <p>A robot can have the skills to finish a task and still fail because of a single bad action. Agentic TTPO uses a general-purpose agent to replay these failures, search for a local correction, and return control to the policy. The policy learns from the resulting experience and runs independently at deployment.</p>
           </div>
         </div>
@@ -117,9 +115,9 @@
                 <h4>Agentic rubric</h4>
                 <p>Binary rewards</p>
                 <div class="method-rows method-rewards">
-                  <div>r<sub>φ</sub>(τ′<sub>1</sub>) = <strong>1</strong></div>
-                  <div>r<sub>φ</sub>(τ′<sub>2</sub>) = <strong>1</strong></div>
-                  <div>r<sub>φ</sub>(τ′<sub>G</sub>) = <strong>0</strong></div>
+                  <div><span>r<sub>φ</sub>(τ′<sub>1</sub>) = <strong>1</strong></span></div>
+                  <div><span>r<sub>φ</sub>(τ′<sub>2</sub>) = <strong>1</strong></span></div>
+                  <div><span>r<sub>φ</sub>(τ′<sub>G</sub>) = <strong>0</strong></span></div>
                 </div>
               </div>
             </div>

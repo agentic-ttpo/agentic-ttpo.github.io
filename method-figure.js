@@ -14,48 +14,72 @@ function between(a, b, c, d, t) {
   ];
 }
 
-function curve(ctx, anchors, color, width) {
-  const [a, b, c, d] = anchors;
-  ctx.beginPath();
-  ctx.moveTo(...a);
-  ctx.bezierCurveTo(...b, ...c, ...d);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
+function interpolate(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 
-function arrow(ctx, anchors, color) {
-  const [a, b] = [between(...anchors, .91), anchors[3]];
-  const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+function distance(a, b) {
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+}
+
+function sweep(fromX, fromY, toX, toY) {
+  const middle = (fromX + toX) / 2;
+  const controls = [[fromX, fromY], [middle, fromY], [middle, toY], [toX, toY]];
+  return Array.from({ length: 13 }, (_, i) => between(...controls, i / 12));
+}
+
+function roundCorners(points) {
+  const rounded = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [before, corner, after] = points.slice(i - 1, i + 2);
+    const incoming = distance(before, corner);
+    const outgoing = distance(corner, after);
+    const radius = Math.min(7, incoming / 2, outgoing / 2);
+    if (!radius) continue;
+    const start = interpolate(corner, before, radius / incoming);
+    const end = interpolate(corner, after, radius / outgoing);
+    rounded.push(start);
+    for (let sample = 1; sample <= 5; sample++) {
+      const t = sample / 5;
+      rounded.push(interpolate(interpolate(start, corner, t), interpolate(corner, end, t), t));
+    }
+  }
+  rounded.push(points.at(-1));
+  return rounded;
+}
+
+function makeEdge(stage, points, hasArrow = true) {
+  const path = new Path2D();
+  path.moveTo(...points[0]);
+  const lengths = [0];
+  for (let i = 1; i < points.length; i++) {
+    path.lineTo(...points[i]);
+    lengths.push(lengths[i - 1] + distance(points[i - 1], points[i]));
+  }
+  return { stage, points, lengths, path, hasArrow };
+}
+
+function travel(edge, progress) {
+  const reach = progress * edge.lengths.at(-1);
+  const i = edge.lengths.findIndex((length, index) => index > 0 && length >= reach);
+  const start = edge.lengths[i - 1];
+  const span = edge.lengths[i] - start;
+  return interpolate(edge.points[i - 1], edge.points[i], span ? (reach - start) / span : 0);
+}
+
+function arrow(ctx, edge, color) {
+  const tip = edge.points.at(-1);
+  const previous = edge.points.at(-2);
+  const theta = Math.atan2(tip[1] - previous[1], tip[0] - previous[0]);
+  const size = Math.min(6.3, edge.lengths.at(-1) * .82);
   ctx.beginPath();
-  ctx.moveTo(...b);
-  for (const angle of [theta - .53, theta + .53]) {
-    ctx.lineTo(b[0] - 7 * Math.cos(angle), b[1] - 7 * Math.sin(angle));
+  ctx.moveTo(...tip);
+  for (const angle of [theta - .52, theta + .52]) {
+    ctx.lineTo(tip[0] - size * Math.cos(angle), tip[1] - size * Math.sin(angle));
   }
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
-}
-
-function connect(from, to) {
-  const down = from.bottom <= to.top;
-  if (down || to.bottom <= from.top) {
-    const left = Math.max(from.left, to.left);
-    const right = Math.min(from.right, to.right);
-    const sharedX = (left + right) / 2;
-    const startX = left < right ? sharedX : from.x;
-    const endX = left < right ? sharedX : to.left + (to.right - to.left) * (from.x < to.x ? .22 : .78);
-    const startY = down ? from.bottom : from.top;
-    const endY = down ? to.top : to.bottom;
-    const bend = (endY - startY) * .61;
-    return [[startX, startY], [startX, startY + bend], [endX, endY - bend], [endX, endY]];
-  }
-  const rightward = from.x < to.x;
-  const start = rightward ? from.right : from.left;
-  const end = rightward ? to.left : to.right;
-  const bend = (end - start) * .46;
-  const y = (Math.max(from.top, to.top) + Math.min(from.bottom, to.bottom)) / 2;
-  return [[start, y], [start + bend, y - 9], [end - bend, y + 9], [end, y]];
 }
 
 export function initializeMethodFigure() {
@@ -87,19 +111,46 @@ export function initializeMethodFigure() {
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const boxes = nodes.map(node => {
-      const rect = node.getBoundingClientRect();
+    function boundsOf(element) {
+      const rect = element.getBoundingClientRect();
       const left = rect.left - bounds.left;
       const top = rect.top - bounds.top;
       return { left, top, right: left + rect.width, bottom: top + rect.height, x: left + rect.width / 2, y: top + rect.height / 2 };
-    });
-    edges = boxes.slice(0, -1).map((box, i) => connect(box, boxes[i + 1]));
-    const reward = boxes[4];
-    const policy = boxes[1];
-    const feedback = reward.top >= policy.bottom
-      ? connect(reward, policy)
-      : [[reward.x, reward.top], [reward.x, 5], [policy.x, 5], [policy.x, policy.top]];
-    edges.push(feedback);
+    }
+
+    const [task, policy, rollouts, , rubric] = nodes.map(boundsOf);
+    const [initial, refined, rewards] = nodes.slice(2).map(node => [...node.querySelectorAll(".method-rows > div")].map(boundsOf));
+    const wrapped = rollouts.top >= policy.bottom;
+    edges = [makeEdge(0, sweep(task.right, task.y, policy.left, policy.y))];
+
+    if (wrapped) {
+      const ingress = rollouts.left - 6;
+      const splitY = (policy.bottom + rollouts.top) / 2;
+      const portX = policy.left + 10;
+      const bus = [[portX, policy.bottom], [portX, splitY], [ingress, splitY], [ingress, initial.at(-1).y]];
+      edges.push(makeEdge(0, roundCorners(bus), false));
+      for (const row of initial) edges.push(makeEdge(0, [[ingress, row.y], [row.left, row.y]]));
+    } else {
+      for (const row of initial) {
+        const portY = policy.y + .62 * (row.y - policy.y);
+        edges.push(makeEdge(0, sweep(policy.right, portY, row.left, row.y)));
+      }
+    }
+
+    for (const [i, row] of initial.entries()) {
+      const edit = refined[i];
+      const reward = rewards[i];
+      edges.push(makeEdge(1, sweep(row.right, row.y, edit.left, edit.y)));
+      edges.push(makeEdge(2, sweep(edit.right, edit.y, reward.left, reward.y)));
+    }
+
+    const returnRail = rubric.right + 6;
+    for (const row of rewards) edges.push(makeEdge(3, [[row.right, row.y], [returnRail, row.y]], false));
+    const loopStart = [returnRail, rewards.at(-1).y];
+    const feedback = wrapped
+      ? [loopStart, [returnRail, policy.y], [policy.right, policy.y]]
+      : [loopStart, [returnRail, 14], [policy.x, 14], [policy.x, policy.top]];
+    edges.push(makeEdge(3, roundCorners(feedback)));
     paint();
   }
 
@@ -124,29 +175,30 @@ export function initializeMethodFigure() {
     setStage(Math.max(0, searchStage));
     ctx.clearRect(0, 0, width, height);
 
-    for (const [i, anchors] of edges.entries()) {
-      const selected = Math.max(0, i - 1) === stage;
-      const color = selected ? (stage === 1 ? "#efbd8b" : "#8fdef5") : "#58708a";
-      ctx.setLineDash([]);
-      curve(ctx, anchors, "#385168", 1.25);
+    ctx.lineJoin = "round";
+    for (const edge of edges) {
+      const selected = edge.stage === stage;
+      const color = selected ? (stage === 1 ? "#efbd8b" : "#8fdef5") : "#6d91ac";
+      ctx.strokeStyle = "#455f77";
+      ctx.lineWidth = 1.25;
+      ctx.stroke(edge.path);
       if (selected) {
-        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.55;
+        ctx.setLineDash([4, 4]);
         ctx.lineDashOffset = -time * 27;
-        curve(ctx, anchors, color, 1.7);
+        ctx.stroke(edge.path);
         ctx.setLineDash([]);
-        for (let particle = 0; particle < (i === 4 ? 4 : 2); particle++) {
-          const t = (progress * .72 + particle * .24) % 1;
-          const [px, py] = between(...anchors, t);
+        const particles = edge.lengths.at(-1) > 45 ? 2 : 1;
+        for (let i = 0; i < particles; i++) {
+          const [x, y] = travel(edge, (progress * .75 + i * .46) % 1);
           ctx.fillStyle = color;
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = color;
           ctx.beginPath();
-          ctx.arc(px, py, 2.15, 0, 2 * Math.PI);
+          ctx.arc(x, y, 1.65, 0, 2 * Math.PI);
           ctx.fill();
-          ctx.shadowBlur = 0;
         }
       }
-      arrow(ctx, anchors, color);
+      if (edge.hasArrow) arrow(ctx, edge, color);
     }
   }
 
