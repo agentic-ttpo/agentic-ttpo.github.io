@@ -169,16 +169,33 @@ function watchPlot(canvas, plot, select, tooltip) {
     if (select) {
       for (const line of plot.series) {
         line.row.toggleAttribute("data-highlighted", highlighted.has(line));
+        line.button.setAttribute("aria-pressed", String(selection === line.id));
       }
     }
     const targets = drawPlot(canvas, plot, highlighted);
     updateTargets?.(targets);
   };
-  new ResizeObserver(draw).observe(canvas);
   if (select) {
+    for (const line of plot.series) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "finding-agent-button";
+      button.textContent = line.name;
+      button.setAttribute("aria-label", `Highlight ${line.name}`);
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-controls", canvas.id);
+      line.row.cells[0].replaceChildren(button);
+      line.button = button;
+      line.row.classList.add("finding-search-row");
+      line.row.addEventListener("click", () => {
+        select.value = select.value === line.id ? "" : line.id;
+        draw();
+      });
+    }
     select.parentElement.hidden = false;
     select.addEventListener("change", draw);
   }
+  new ResizeObserver(draw).observe(canvas);
 }
 
 export function initializeFindingCharts() {
