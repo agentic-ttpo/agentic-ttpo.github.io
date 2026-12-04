@@ -2,7 +2,6 @@ export function initializeSectionNavigation() {
   const sections = [...document.querySelectorAll("main > section")];
   const slides = sections.filter(section => section.hasAttribute("data-slide"));
   const links = [...document.querySelectorAll(".masthead nav a")];
-  const footer = document.querySelector(".site-footer");
   const root = document.documentElement;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const controls = "input, select, textarea, [contenteditable], video";
@@ -34,7 +33,6 @@ export function initializeSectionNavigation() {
     const switched = activeSlide !== slide;
     if (switched) {
       for (const item of sections) item.hidden = slide ? item !== slide : slides.includes(item);
-      footer.hidden = Boolean(slide);
       root.toggleAttribute("data-slides", Boolean(slide));
       activeSlide = slide;
       animation?.cancel();
