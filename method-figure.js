@@ -15,35 +15,45 @@ const actionTraces = {
 };
 const chunkColors = ["#a8bed3", "#f5c18a", "#9de3fe"];
 
-function measureActions(canvas, dpr) {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
+function measureActions(canvas, dpr, pitch, sharedRadius) {
+  const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const origin = canvas.getBoundingClientRect().left;
-  const chunks = [...canvas.parentElement.querySelectorAll(".method-chunk-shades > span")].map(band => {
-    const box = band.getBoundingClientRect();
-    return { left: box.left - origin, width: box.width };
-  });
-  if (!chunks.length) chunks.push({ left: 0, width });
-  const values = actionTraces[canvas.dataset.actionTrace];
-  const radius = Math.min(4.35, height * .235, width * .053);
-  const outline = Math.min(2.2, radius * .64);
+  const key = canvas.dataset.actionTrace;
+  const values = actionTraces[key];
+  const chunkCount = key.startsWith("edit-") ? chunkColors.length : 1;
+  const radius = Math.min(sharedRadius, width / (8 * chunkCount));
+  const outline = Math.min(2.4, radius * .59);
   const verticalInset = radius + outline / 2;
-  const horizontalInset = verticalInset + 1.5;
-  const actionsPerChunk = values.length / chunks.length;
-  const segments = chunks.map((chunk, index) => {
-    let actions = values.slice(index * actionsPerChunk, (index + 1) * actionsPerChunk);
-    if (chunk.width < 78 && actions.length > 3) actions = actions.filter((_, i) => i % 2 === 0);
-    const points = actions.map((value, i) => [
-      chunk.left + horizontalInset + (chunk.width - 2 * horizontalInset) * i / (actions.length - 1),
-      height / 2 + (height - 2 * verticalInset) * (value - .5) * 1.5,
-    ]);
+  const horizontalInset = verticalInset + Math.min(3.4, pitch * .105, width / (20 * chunkCount));
+  const span = width - 2 * horizontalInset;
+  const pointCount = Math.max(2 * chunkCount, Math.floor(span / pitch) + 1);
+  const spacing = Math.min(pitch, span / (pointCount - 1));
+  const startX = (width - (pointCount - 1) * spacing) / 2;
+  const actionsPerChunk = values.length / chunkCount;
+  const segments = Array.from({ length: chunkCount }, (_, index) => {
+    const startIndex = Math.round(pointCount * index / chunkCount);
+    const endIndex = Math.round(pointCount * (index + 1) / chunkCount);
+    const actions = values.slice(index * actionsPerChunk, (index + 1) * actionsPerChunk);
+    const points = Array.from({ length: endIndex - startIndex }, (_, i) => {
+      const position = i * (actions.length - 1) / (endIndex - startIndex - 1);
+      const lower = Math.floor(position);
+      const value = actions[lower] + (actions[Math.ceil(position)] - actions[lower]) * (position - lower);
+      return [startX + (startIndex + i) * spacing, height / 2 + (height - 2 * verticalInset) * (value - .5) * 1.5];
+    });
     return { points, color: chunkColors[index] };
   });
+
+  if (chunkCount > 1) {
+    const track = canvas.parentElement;
+    const columns = segments.map(({ points }) => (points.length - 1) * spacing + 2 * horizontalInset);
+    track.style.setProperty("--chunk-columns", columns.map(size => `${size}px`).join(" "));
+    track.style.setProperty("--chunk-gap", `${spacing - 2 * horizontalInset}px`);
+  }
+
   const bridges = segments.slice(1).map((segment, index) => {
     const [fromX, fromY] = segments[index].points.at(-1);
     const [toX, toY] = segment.points[0];
@@ -198,8 +208,11 @@ export function initializeMethodFigure() {
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pitch = Math.min(34, Math.max(16.6, width * .025));
+    const trackHeight = Math.min(...actionCanvases.map(graphic => graphic.clientHeight).filter(Boolean));
+    const radius = Math.min(6.1, trackHeight * .305, pitch * .245);
     for (const graphic of actionCanvases) {
-      const trace = measureActions(graphic, dpr);
+      const trace = measureActions(graphic, dpr, pitch, radius);
       if (!trace) continue;
       if (trace.bridges.length) editedTraces.push(trace);
       else drawActions(trace, 0);

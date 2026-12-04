@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=10">
-  <script type="module" src="./main.js?v=11"></script>
+  <link rel="stylesheet" href="./styles.css?v=11">
+  <script type="module" src="./main.js?v=12"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -82,12 +82,10 @@
                 <div class="method-camera">
                   <video id="method-video" poster="./assets/posters/faucet.webp?v=3" preload="none" muted playsinline aria-label="A robot turning on the faucet in RoboCasa"></video>
                 </div>
-                <p>Turn on the faucet</p>
               </div>
               <div class="method-node method-policy" data-method-node="policy">
                 <h4>Policy</h4>
                 <math class="method-policy-symbol"><semantics><msub><mi>π</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\pi_k</annotation></semantics></math>
-                <p>round <math><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math></p>
               </div>
               <div class="method-node" data-method-node="rollout">
                 <h4>Rollouts</h4>
@@ -144,7 +142,6 @@
               </div>
               <div class="method-node" data-method-node="rubric">
                 <h4>Agentic rubric</h4>
-                <p>Binary rewards</p>
                 <div class="method-rows method-rewards">
                   <div><math><semantics><mrow><msub><mi>r</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>τ</mi><mn>1</mn><mo>′</mo></msubsup><mo stretchy="false">)</mo><mo>=</mo><mn class="method-reward-score">1</mn></mrow><annotation encoding="application/x-tex">r_\phi(\tau&#x27;_1) = 1</annotation></semantics></math></div>
                   <div><math><semantics><mrow><msub><mi>r</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>τ</mi><mn>2</mn><mo>′</mo></msubsup><mo stretchy="false">)</mo><mo>=</mo><mn class="method-reward-score">1</mn></mrow><annotation encoding="application/x-tex">r_\phi(\tau&#x27;_2) = 1</annotation></semantics></math></div>

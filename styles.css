@@ -306,7 +306,7 @@ h3 { font-weight: 600; }
 .abstract p { margin-top: 6px; color: #bacadc; line-height: 1.47; font-size: clamp(.9rem, 1.48vw, 1.31rem); }
 
 math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
-.method-map { --method-row-height: clamp(54px, 8.8dvh, 87px); position: relative; isolation: isolate; padding: clamp(47px, 5.6dvh, 57px) clamp(11px, 1.55vw, 22px) 4px; }
+.method-map { --method-row-height: clamp(54px, 8.8dvh, 87px); --method-caption-font: clamp(.72rem, 1.04vw, .97rem); position: relative; isolation: isolate; padding: clamp(47px, 5.6dvh, 57px) clamp(11px, 1.55vw, 22px) 4px; }
 #method-connections { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .method-controls {
   position: absolute;
@@ -350,9 +350,10 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .method-node:not(.method-task, .method-policy) { display: grid; grid-template-rows: auto auto 1fr; padding: 4px 0; border: 0; background: none; }
 .method-node[data-active] .method-rows > div { border-color: #557b98; }
 .method-node h4 { font-size: clamp(.88rem, 1.35vw, 1.2rem); font-weight: 600; margin: 0 0 4px; }
-.method-node p { color: var(--muted); font-size: clamp(.72rem, 1.04vw, .97rem); line-height: 1.28; }
-.method-task { display: grid; justify-items: center; align-content: center; text-align: center; }
-.method-camera { width: min(100%, clamp(84px, 19.5dvh, 176px)); border-radius: 4px; aspect-ratio: 1; overflow: hidden; background: #0a1421; margin: 3px 0 5px; }
+.method-node p { color: var(--muted); font-size: var(--method-caption-font); line-height: 1.28; }
+.method-task { display: grid; justify-items: center; align-content: center; text-align: center; gap: clamp(5px, 1.15dvh, 10px); }
+.method-task h4 { margin: 0; }
+.method-camera { width: min(100%, clamp(90px, 27dvh, 256px)); border-radius: 4px; aspect-ratio: 1; overflow: hidden; background: #0a1421; }
 .method-camera video {
   display: block;
   width: 203.846%;
@@ -362,7 +363,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 }
 .method-policy { display: grid; align-content: center; text-align: center; }
 .method-policy-symbol { color: var(--sky); font-size: clamp(1.6rem, 3.08vw, 2.8rem); margin: 3px 0 5px; }
-.method-rows { display: grid; grid-auto-rows: var(--method-row-height); align-self: end; gap: 6px; margin-top: 8px; }
+.method-rows { display: grid; grid-row: 3; grid-auto-rows: var(--method-row-height); align-self: end; gap: 6px; margin-top: 8px; }
 .method-rows > div {
   display: grid;
   grid-template: auto minmax(0, 1fr) / max-content minmax(0, 1fr) max-content;
@@ -378,7 +379,6 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   white-space: nowrap;
 }
 .method-track {
-  --chunk-gap: clamp(8px, 1.05vw, 18px);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-area: 2 / 1 / 3 / -1;
@@ -400,8 +400,9 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .method-outcome.no { color: var(--danger); }
 .method-chunk-shades, .method-chunk-labels, .method-chunk-key {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: var(--chunk-columns, repeat(3, minmax(0, 1fr)));
   gap: var(--chunk-gap, 3px);
+  justify-content: center;
 }
 .method-chunk-shades { grid-area: 1 / 1; pointer-events: none; }
 .method-chunk-shades > span { border-radius: 4px; background: #a8bed32e; }
@@ -424,7 +425,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .method-reward-score { color: var(--mint); }
 .method-rewards > div:last-child .method-reward-score { color: var(--danger); }
 @media (min-width: 921px) {
-  .method-node:not(.method-task, .method-policy) { grid-template-rows: auto auto auto; align-content: center; }
+  .method-node:not(.method-task, .method-policy) { grid-template-rows: auto calc(1.28 * var(--method-caption-font)) auto; align-content: center; }
 }
 
 .section-heading {
@@ -770,9 +771,9 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .method-controls { grid-template-columns: minmax(0, 1fr) auto; }
   .method-update { grid-column: 1; padding-inline: 5px; }
   .method-nodes { grid-template-columns: minmax(0, .88fr) minmax(0, 1.69fr) clamp(93px, 14vw, 124px); gap: 17px 15px; }
-  .method-task { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: center; text-align: left; column-gap: 5px; }
-  .method-camera { width: clamp(43px, 7.3vw, 65px); grid-area: 1 / 2 / 3 / 3; margin: 0; }
-  .method-policy { grid-area: 1 / 2 / 2 / -1; grid-template-columns: auto auto auto; justify-content: center; align-items: baseline; gap: 10px; }
+  .method-task { grid-area: 1 / 1; grid-template-columns: max-content minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; column-gap: 8px; }
+  .method-camera { width: min(100%, 96px); justify-self: end; }
+  .method-policy { grid-area: 1 / 2 / 2 / -1; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 10px; }
   .method-policy-symbol { margin: 0; }
   [data-method-node="rollout"] { grid-area: 2 / 1; }
   [data-method-node="refined"] { grid-area: 2 / 2; }
@@ -816,14 +817,14 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .affiliations { margin-top: 5px; }
   .abstract h3 { font-size: 1rem; line-height: 1.25; }
   .abstract p { font-size: .85rem; line-height: 1.34; margin-top: 3px; }
-  .method-map { --method-row-height: 34px; padding: 33px 10px 4px; }
+  .method-map { --method-row-height: 37px; padding: 33px 10px 4px; }
   .method-update { font-size: .69rem; padding-inline: 2px; gap: 1px 5px; }
   .method-controls .button { min-height: 25px; padding-inline: 6px; font-size: .67rem; }
   .method-nodes { grid-template-columns: minmax(0, .76fr) minmax(0, 1.62fr) minmax(0, .67fr); gap: 14px 8px; }
   .method-node { padding: 6px; }
   .method-node h4 { font-size: .8rem; }
-  .method-task { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 2px; }
-  .method-camera { width: clamp(26px, 8vw, 38px); grid-area: auto; }
+  .method-task { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 4px; }
+  .method-camera { width: min(100%, clamp(38px, 13vw, 69px)); justify-self: center; }
   .method-policy-symbol { font-size: 1.4rem; }
   .method-rows > div { grid-template-rows: 16px minmax(0, 1fr); column-gap: 2px; padding-inline: 3px; }
   .method-rows > div > math { font-size: .87rem; }
@@ -841,9 +842,10 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .overview h2 { font-size: clamp(1.8rem, min(3vw, 5.9svh), 3.15rem); }
   .abstract p { font-size: clamp(.9rem, 1.32vw, 1.06rem); line-height: 1.43; }
   .method-map { --method-row-height: 38px; padding-block: 44px 2px; }
-  .method-camera { width: min(100%, clamp(66px, 12svh, 102px)); }
-  .method-rows > div { grid-template-rows: 1fr; }
+  .method-camera { width: min(100%, clamp(86px, 21dvh, 144px)); }
+  .method-rows > div { grid-template: 1fr / 1.15em minmax(0, 1fr) 3.05em; }
   .method-track { grid-area: 1 / 2; }
+  .method-outcome { justify-self: end; }
 }
 @media (max-height: 820px) and (min-width: 781px) {
   .hero { padding-top: clamp(28px, 6.8dvh, 57px); }
