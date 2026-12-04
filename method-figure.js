@@ -288,7 +288,9 @@ export function initializeMethodFigure() {
     paused = motion.matches;
     managePlayback();
   });
-  new ResizeObserver(layout).observe(map);
+  const resizeObserver = new ResizeObserver(layout);
+  resizeObserver.observe(map);
+  for (const graphic of actionCanvases) resizeObserver.observe(graphic);
   new IntersectionObserver(entries => {
     inView = entries.at(-1).isIntersecting;
     managePlayback();

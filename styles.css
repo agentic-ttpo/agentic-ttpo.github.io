@@ -788,7 +788,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .method-task { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 2px; }
   .method-camera { width: clamp(26px, 8vw, 38px); grid-area: auto; }
   .method-policy-symbol { font-size: 1.4rem; }
-  .method-rows > div { column-gap: 2px; padding-inline: 3px; }
+  .method-rows > div { grid-template-rows: 16px minmax(0, 1fr); column-gap: 2px; padding-inline: 3px; }
   .method-rows > div > math { font-size: .87rem; }
   .method-rewards > div > math { font-size: clamp(.72rem, 3vw, .91rem); }
   .method-outcome { font-size: .65rem; }
