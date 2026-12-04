@@ -666,7 +666,7 @@
                 <div class="finding-analysis">
                   <h3>KL sustains standalone gains</h3>
                   <p>Without KL, standalone success peaks at 76.5% in round 3 and drops to 72.0% in round 4 and 71.5% in round 5. GPT refinement for the same policy reaches 91.0% in round 4. With KL, standalone success rises or holds each round and reaches 74.0% in round 5.</p>
-                  <p>Forgetting shows up when the updated policy starts failing episodes it previously solved on its own. As those failures accumulate, standalone success falls.</p>
+                  <p>Across later updates without KL, the policy gradually forgets previously learned behaviors, and more tasks it once solved end in failure. GPT refinements turn some failed rollouts into successes. Standalone success trends downward as the losses from forgetting accumulate.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 7 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
                 </div>
               </div>
