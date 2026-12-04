@@ -5,6 +5,55 @@ const flowByStage = [
   ["rubric", "policy"],
 ];
 const stageTimes = [3.0, 3.35, 2.8, 3.1];
+// Schematic action sequences used in the workflow diagram.
+const actionTraces = {
+  "rollout-1": [.58, .34, .43, .64, .56, .27, .41, .58, .76],
+  "rollout-2": [.72, .55, .63, .40, .23, .45, .33, .50, .28],
+  "rollout-G": [.64, .44, .54, .32, .49, .68, .51, .68, .78],
+  "edit-1": [.58, .34, .43, .47, .26, .39, .56, .31, .38],
+  "edit-G": [.64, .44, .54, .36, .24, .43, .38, .63, .74],
+};
+
+function drawActions(canvas, dpr) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const key = canvas.dataset.actionTrace;
+  const values = actionTraces[key];
+  const edited = key.startsWith("edit-");
+  const radius = Math.min(3.1, height * .21, width * .052);
+  const inset = radius + 2;
+  const color = index => !edited || index < 3 ? "#a8bed3" : index < 6 ? "#f5c18a" : "#9de3fe";
+  const points = values.map((value, index) => ({
+    x: inset + (width - 2 * inset) * index / (values.length - 1),
+    y: 1 + (height - 2) * value,
+    index,
+  }));
+
+  ctx.lineWidth = 1.35;
+  for (let i = 1; i < points.length; i++) {
+    const previous = points[i - 1];
+    const current = points[i];
+    ctx.beginPath();
+    ctx.moveTo(previous.x, previous.y);
+    ctx.lineTo(current.x, current.y);
+    ctx.strokeStyle = color(current.index);
+    ctx.stroke();
+  }
+  for (const { x, y, index } of points) {
+    if (width < 68 && index % 2) continue;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = "#0d1a29";
+    ctx.fill();
+    ctx.strokeStyle = color(index);
+    ctx.stroke();
+  }
+}
 
 function between(a, b, c, d, t) {
   const s = 1 - t;
@@ -89,6 +138,7 @@ export function initializeMethodFigure() {
   const video = document.getElementById("method-video");
   const toggle = document.getElementById("method-toggle");
   const nodes = [...map.querySelectorAll("[data-method-node]")];
+  const actionCanvases = [...map.querySelectorAll("[data-action-trace]")];
   const ctx = canvas.getContext("2d");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const videoStart = 2.4;
@@ -111,6 +161,7 @@ export function initializeMethodFigure() {
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const graphic of actionCanvases) drawActions(graphic, dpr);
     function boundsOf(element) {
       const rect = element.getBoundingClientRect();
       const left = rect.left - bounds.left;
@@ -149,7 +200,7 @@ export function initializeMethodFigure() {
     const loopStart = [returnRail, rewards.at(-1).y];
     const feedback = wrapped
       ? [loopStart, [returnRail, policy.y], [policy.right, policy.y]]
-      : [loopStart, [returnRail, 14], [policy.x, 14], [policy.x, policy.top]];
+      : [loopStart, [returnRail, 35], [policy.x, 35], [policy.x, policy.top]];
     edges.push(makeEdge(3, roundCorners(feedback)));
     paint();
   }
