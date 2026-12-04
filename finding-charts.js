@@ -59,7 +59,7 @@ function drawPlot(canvas, plot, highlighted) {
   ctx.fillText(xLabel, (left + right) / 2, height - 9);
 
   const lines = [...plot.series.filter(line => !highlighted.has(line)), ...highlighted];
-  const targets = [];
+  const curves = [];
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const line of lines) {
@@ -70,35 +70,99 @@ function drawPlot(canvas, plot, highlighted) {
     ctx.strokeStyle = ctx.fillStyle = line.color.trim();
     ctx.lineWidth = active ? 2.75 : 1.9;
     ctx.setLineDash(stepped ? [5, 4] : []);
-    ctx.beginPath();
-    for (const [i, point] of line.points.entries()) {
-      if (i === 0) {
-        ctx.moveTo(x(point.x), y(point.y));
-      } else {
-        if (stepped) ctx.lineTo(x(point.x), y(line.points[i - 1].y));
-        ctx.lineTo(x(point.x), y(point.y));
-      }
+    const samples = line.points.map(point => ({ x: x(point.x), y: y(point.y), point }));
+    const path = [];
+    for (const [i, sample] of samples.entries()) {
+      if (stepped && i > 0) path.push({ ...samples[i - 1], x: sample.x });
+      path.push(sample);
     }
-    if (stepped) ctx.lineTo(x(line.stepEnd), y(line.points.at(-1).y));
+    if (stepped) path.push({ ...samples.at(-1), x: x(line.stepEnd) });
+    ctx.beginPath();
+    for (const [i, vertex] of path.entries()) {
+      if (i === 0) ctx.moveTo(vertex.x, vertex.y);
+      else ctx.lineTo(vertex.x, vertex.y);
+    }
     ctx.stroke();
+    curves.push({ line, samples, path });
     if (stepped) continue;
-    for (const point of line.points) {
-      const px = x(point.x);
-      const py = y(point.y);
+    for (const sample of samples) {
       ctx.beginPath();
-      ctx.arc(px, py, muted ? 2 : 3.1, 0, Math.PI * 2);
+      ctx.arc(sample.x, sample.y, muted ? 2 : 3.1, 0, Math.PI * 2);
       ctx.fill();
-      if (point.depth) targets.push({ x: px, y: py, point, line });
     }
   }
-  return targets;
+  return curves;
 }
 
-function attachPointTooltip(canvas, tooltip) {
+function findSearchTarget(curves, x, y, radius) {
+  let nearest;
+  for (const { line, samples } of curves) {
+    for (const sample of samples) {
+      const distance = Math.hypot(sample.x - x, sample.y - y);
+      if (distance <= radius) {
+        nearest = { line, sample };
+        radius = distance;
+      }
+    }
+  }
+  if (!nearest) return;
+  const { line, sample } = nearest;
+  const { point } = sample;
+  return {
+    key: sample,
+    x: sample.x,
+    y: sample.y,
+    color: line.color,
+    values: [
+      line.name,
+      point.depth === 1 ? "1 attempt" : `${point.depth} attempts`,
+      `${point.y.toFixed(1)}%`,
+      `$${point.x.toFixed(1)}`,
+    ],
+  };
+}
+
+function findPolicyTarget(curves, x, y, radius) {
+  let nearest;
+  for (const { line, path } of curves) {
+    for (let i = 1; i < path.length; i++) {
+      const start = path[i - 1];
+      const end = path[i];
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const lengthSquared = dx * dx + dy * dy;
+      const fraction = lengthSquared ? ((x - start.x) * dx + (y - start.y) * dy) / lengthSquared : 0;
+      const t = Math.max(0, Math.min(1, fraction));
+      const px = start.x + t * dx;
+      const py = start.y + t * dy;
+      const distance = Math.hypot(px - x, py - y);
+      if (distance <= radius) {
+        nearest = { line, point: t < .5 ? start.point : end.point, x: px, y: py };
+        radius = distance;
+      }
+    }
+  }
+  if (!nearest) return;
+  const { line, point } = nearest;
+  const stepped = line.stepEnd !== undefined;
+  const round = point.x;
+  const rates = curves
+    .filter(curve => (curve.line.stepEnd !== undefined) === stepped)
+    .map(curve => `${curve.line.points[round - 1].y.toFixed(1)}%`);
+  return {
+    key: point,
+    x: nearest.x,
+    y: nearest.y,
+    color: line.color,
+    values: [stepped ? "GPT Refine" : "Standalone", `Round ${round}`, ...rates],
+  };
+}
+
+function attachPlotTooltip(canvas, tooltip, findTarget) {
   const frame = canvas.parentElement;
   const marker = frame.querySelector(".finding-plot-marker");
-  const [name, budget, success, cost] = tooltip.querySelectorAll("[data-point-value]");
-  let targets = [];
+  const fields = tooltip.querySelectorAll("[data-point-value]");
+  let curves = [];
   let shown;
 
   function hide() {
@@ -110,31 +174,20 @@ function attachPointTooltip(canvas, tooltip) {
     const bounds = canvas.getBoundingClientRect();
     const pointerX = event.clientX - bounds.left - canvas.clientLeft;
     const pointerY = event.clientY - bounds.top - canvas.clientTop;
-    let nearest;
-    let radius = event.pointerType === "touch" ? 22 : 12;
-    for (const target of targets) {
-      const distance = Math.hypot(target.x - pointerX, target.y - pointerY);
-      if (distance <= radius) {
-        nearest = target;
-        radius = distance;
-      }
+    const radius = event.pointerType === "touch" ? 22 : 12;
+    const target = findTarget(curves, pointerX, pointerY, radius);
+    if (!target) return hide();
+    if (target.key !== shown) {
+      shown = target.key;
+      fields.forEach((field, i) => { field.textContent = target.values[i]; });
+      marker.style.setProperty("--point-color", target.color);
+      tooltip.hidden = marker.hidden = false;
     }
-    if (!nearest) return hide();
-    if (nearest === shown) return;
-    shown = nearest;
 
-    const { point, line } = nearest;
-    name.textContent = line.name;
-    budget.textContent = point.depth === 1 ? "1 attempt" : `${point.depth} attempts`;
-    success.textContent = `${point.y.toFixed(1)}%`;
-    cost.textContent = `$${point.x.toFixed(1)}`;
-    tooltip.hidden = marker.hidden = false;
-
-    const x = nearest.x + canvas.clientLeft;
-    const y = nearest.y + canvas.clientTop;
+    const x = target.x + canvas.clientLeft;
+    const y = target.y + canvas.clientTop;
     marker.style.left = `${x}px`;
     marker.style.top = `${y}px`;
-    marker.style.setProperty("--point-color", line.color);
     const right = frame.clientWidth - tooltip.offsetWidth - 6;
     const bottom = frame.clientHeight - tooltip.offsetHeight - 6;
     const left = x + 12 <= right ? x + 12 : x - tooltip.offsetWidth - 12;
@@ -153,16 +206,16 @@ function attachPointTooltip(canvas, tooltip) {
     if (event.pointerType !== "touch") hide();
   });
   canvas.addEventListener("pointercancel", hide);
-  return points => {
-    targets = points;
+  return drawn => {
+    curves = drawn;
     hide();
   };
 }
 
-function watchPlot(canvas, plot, select, tooltip) {
+function watchPlot(canvas, plot, { select, tooltip, findTarget }) {
   if (!canvas.getContext("2d")) return;
   canvas.hidden = false;
-  const updateTargets = tooltip ? attachPointTooltip(canvas, tooltip) : undefined;
+  const updateTooltip = attachPlotTooltip(canvas, tooltip, findTarget);
   const draw = () => {
     const selection = select?.value;
     const highlighted = new Set(selection ? plot.series.filter(line => line.id === selection || line.provider === selection) : []);
@@ -172,8 +225,7 @@ function watchPlot(canvas, plot, select, tooltip) {
         line.button.setAttribute("aria-pressed", String(selection === line.id));
       }
     }
-    const targets = drawPlot(canvas, plot, highlighted);
-    updateTargets?.(targets);
+    updateTooltip(drawPlot(canvas, plot, highlighted));
   };
   if (select) {
     for (const line of plot.series) {
@@ -209,7 +261,11 @@ export function initializeFindingCharts() {
     xTicks: width => (width < 465 ? [0, 10, 30, 100, 250] : [0, 5, 10, 20, 50, 100, 150, 250]).map(usd => [usd, `$${usd}`]),
     yTicks: [80, 85, 90, 95],
     scaleX: dollars => Math.asinh(dollars / 18),
-  }, document.getElementById("search-highlight"), document.getElementById("search-plot-tooltip"));
+  }, {
+    select: document.getElementById("search-highlight"),
+    tooltip: document.getElementById("search-plot-tooltip"),
+    findTarget: findSearchTarget,
+  });
 
   watchPlot(document.getElementById("policy-update-plot"), {
     series: [
@@ -228,5 +284,8 @@ export function initializeFindingCharts() {
     xTicks: () => [1, 2, 3, 4, 5].map(round => [round, String(round)]),
     yTicks: [60, 70, 80, 90],
     scaleX: round => round,
+  }, {
+    tooltip: document.getElementById("policy-plot-tooltip"),
+    findTarget: findPolicyTarget,
   });
 }

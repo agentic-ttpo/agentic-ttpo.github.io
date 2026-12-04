@@ -827,7 +827,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-plot-tooltip dl { display: grid; gap: 3px; margin: 7px 0 0; }
 .finding-plot-tooltip dl > div { display: flex; justify-content: space-between; gap: 12px; }
 .finding-plot-tooltip dt { color: #b7c9d9; }
-.finding-plot-tooltip dd { margin: 0; font-weight: 600; }
+.finding-plot-tooltip dd { margin: 0; color: var(--series-color, inherit); font-weight: 600; }
 .finding-select, .finding-line-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; color: var(--muted); font-size: .79rem; font-weight: 400; }
 .finding-line-key { margin-bottom: 9px; }
 .finding-line-key span::before { width: 16px; }

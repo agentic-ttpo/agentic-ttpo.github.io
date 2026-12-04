@@ -11,8 +11,8 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=22">
-  <script type="module" src="./main.js?v=20"></script>
+  <link rel="stylesheet" href="./styles.css?v=23">
+  <script type="module" src="./main.js?v=21"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -650,7 +650,18 @@
                     <span>Standalone</span>
                     <span data-assisted>GPT Refine</span>
                   </div>
-                  <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Solid lines show standalone success. Dashed steps show success with GPT refinement." hidden></canvas>
+                  <div class="finding-plot-frame">
+                    <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Solid lines show standalone success. Dashed steps show success with GPT refinement. Hover or tap a line to compare rates." hidden></canvas>
+                    <span class="finding-plot-marker" aria-hidden="true" hidden></span>
+                    <div class="finding-plot-tooltip" id="policy-plot-tooltip" role="tooltip" hidden>
+                      <strong data-point-value></strong>
+                      <span data-point-value></span>
+                      <dl>
+                        <div><dt>With KL</dt><dd data-point-value style="--series-color: #86d9f8"></dd></div>
+                        <div><dt>Without KL</dt><dd data-point-value style="--series-color: #f3b789"></dd></div>
+                      </dl>
+                    </div>
+                  </div>
                 </figure>
                 <div class="finding-analysis">
                   <h3>KL sustains standalone gains</h3>
