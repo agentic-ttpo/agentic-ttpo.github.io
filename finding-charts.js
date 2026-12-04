@@ -26,7 +26,7 @@ function drawPlot(canvas, plot, highlighted) {
   const { xDomain, yDomain, xLabel, yLabel, xTicks, yTicks, scaleX } = plot;
   const left = 36;
   const right = width - 19;
-  const top = plot.top ?? 28;
+  const top = plot.top?.() ?? 28;
   const bottom = height - 38;
   const xMin = scaleX(xDomain[0]);
   const xSpan = scaleX(xDomain[1]) - xMin;
@@ -37,7 +37,7 @@ function drawPlot(canvas, plot, highlighted) {
   ctx.fillStyle = "#a8bccf";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(yLabel, plot.yLabelInset ?? left, top / 2 + 1);
+  ctx.fillText(yLabel, plot.yLabelInset ?? left, plot.yLabelY ?? 15);
   ctx.textAlign = "right";
   ctx.strokeStyle = "#263b50";
   ctx.lineWidth = 1;
@@ -86,9 +86,19 @@ function drawPlot(canvas, plot, highlighted) {
     curves.push({ line, samples, path });
     if (stepped) continue;
     for (const sample of samples) {
-      ctx.beginPath();
-      ctx.arc(sample.x, sample.y, muted ? 2 : 3.1, 0, Math.PI * 2);
-      ctx.fill();
+      const marker = plot.markerPaths?.get(sample.point.depth);
+      if (marker) {
+        const radius = muted ? 2.5 : 4.2;
+        ctx.save();
+        ctx.translate(sample.x, sample.y);
+        ctx.scale(radius, radius);
+        ctx.fill(marker);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sample.x, sample.y, muted ? 2 : 3.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
   return curves;
@@ -252,12 +262,20 @@ function watchPlot(canvas, plot, { select, tooltip, findTarget }) {
 
 export function initializeFindingCharts() {
   const searchTable = document.getElementById("search-budget-data");
+  const searchKey = document.getElementById("search-depth-key");
+  const markerPaths = new Map(Array.from(searchKey.querySelectorAll("svg[data-depth]"), icon => [
+    Number(icon.dataset.depth),
+    new Path2D(icon.querySelector("path").getAttribute("d")),
+  ]));
+  searchKey.hidden = false;
   watchPlot(document.getElementById("search-efficiency-plot"), {
     series: readSearchSeries(searchTable),
     xDomain: [0, 255],
     yDomain: [78, 96.5],
-    top: 42,
+    top: () => Math.max(42, searchKey.offsetTop + searchKey.offsetHeight + 8),
     yLabelInset: 14,
+    yLabelY: 22,
+    markerPaths,
     xLabel: "Cumulative API cost (USD)",
     yLabel: "Assisted success (%)",
     xTicks: width => (width < 465 ? [0, 10, 30, 100, 250] : [0, 5, 10, 20, 50, 100, 150, 250]).map(usd => [usd, `$${usd}`]),

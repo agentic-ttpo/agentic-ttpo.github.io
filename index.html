@@ -11,8 +11,8 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=27">
-  <script type="module" src="./main.js?v=22"></script>
+  <link rel="stylesheet" href="./styles.css?v=28">
+  <script type="module" src="./main.js?v=23"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -249,6 +249,13 @@
                   </optgroup>
                 </select>
               </label>
+              <ul class="search-depth-marker-key" id="search-depth-key" aria-label="Search depth markers" hidden>
+                <li><svg viewBox="-1 -1 2 2" data-depth="1" aria-hidden="true"><path d="M0 -1 A1 1 0 1 1 0 1 A1 1 0 1 1 0 -1Z"/></svg><math><mi>J</mi><mo>=</mo><mn>1</mn></math></li>
+                <li><svg viewBox="-1 -1 2 2" data-depth="2" aria-hidden="true"><path d="M-.88 -.88H.88V.88H-.88Z"/></svg><math><mi>J</mi><mo>=</mo><mn>2</mn></math></li>
+                <li><svg viewBox="-1 -1 2 2" data-depth="4" aria-hidden="true"><path d="M0 -1L1 .82H-1Z"/></svg><math><mi>J</mi><mo>=</mo><mn>4</mn></math></li>
+                <li><svg viewBox="-1 -1 2 2" data-depth="8" aria-hidden="true"><path d="M0 -1L1 0L0 1L-1 0Z"/></svg><math><mi>J</mi><mo>=</mo><mn>8</mn></math></li>
+                <li><svg viewBox="-1 -1 2 2" data-depth="16" aria-hidden="true"><path d="M-.34 -1H.34V-.34H1V.34H.34V1H-.34V.34H-1V-.34H-.34Z"/></svg><math><mi>J</mi><mo>=</mo><mn>16</mn></math></li>
+              </ul>
               <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Assisted success and cumulative API cost on LIBERO-Plus. Hover or tap a point for its values." hidden></canvas>
               <span class="finding-plot-marker" aria-hidden="true" hidden></span>
               <div class="finding-plot-tooltip" id="search-plot-tooltip" role="tooltip" hidden>

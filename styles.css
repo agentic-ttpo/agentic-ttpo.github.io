@@ -848,6 +848,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 }
 .search-depth-heading p { margin-top: 6px; color: var(--muted); font-size: clamp(.89rem, 1.18vw, .98rem); line-height: 1.38; }
 .search-depth-split { grid-template-columns: minmax(0, 2.55fr) minmax(230px, 1fr); align-items: start; }
+.search-depth-split .finding-figure { container: search-chart / inline-size; }
 .search-depth-split .finding-plot { height: clamp(265px, calc(58dvh - 165px), 440px); }
 .search-depth-filter {
   position: absolute;
@@ -857,6 +858,26 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   width: min(162px, 48%);
 }
 .search-depth-filter select { width: 100%; min-height: 30px; }
+.search-depth-marker-key {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline: 132px 180px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(7px, 1.25vw, 15px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: #b8cadb;
+  font-size: .78rem;
+  pointer-events: none;
+}
+.search-depth-marker-key li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.search-depth-marker-key svg { width: 10px; height: 10px; flex: none; fill: currentColor; }
+@container search-chart (max-width: 570px) {
+  .search-depth-marker-key { inset-block-start: 43px; inset-inline: 10px; }
+}
 .search-depth-analysis p { color: var(--muted); font-size: clamp(1rem, 1.34vw, 1.12rem); line-height: 1.45; }
 .search-depth-analysis p:first-child { margin-top: 0; }
 .search-depth-analysis strong { color: #dce8f4; font-weight: 600; }
