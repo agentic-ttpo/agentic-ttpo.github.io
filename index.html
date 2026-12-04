@@ -404,7 +404,7 @@
             <summary>
               <span class="finding-summary">
                 <strong>Most failures are one edit away from success.</strong>
-                <span>Compare a short policy correction with full agent takeover.</span>
+                <span>Compare a chunk-level policy correction with full agent takeover.</span>
               </span>
               <svg class="finding-preview" viewBox="0 0 96 44" aria-hidden="true" focusable="false">
                 <rect x="34" y="7" width="30" height="31" rx="5" fill="#efbd8b" opacity=".14"/>
@@ -454,7 +454,7 @@
             <summary>
               <span class="finding-summary">
                 <strong>Search depth is a dial for performance.</strong>
-                <span>Explore eight agents across search depth, assisted success, and cost.</span>
+                <span>Explore frontier agents across search depths, assisted success, and cost.</span>
               </span>
               <svg class="finding-preview" viewBox="0 0 96 44" aria-hidden="true" focusable="false">
                 <path d="M7 7v30h83" fill="none" stroke="#59748e" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
@@ -500,7 +500,7 @@
                 </figure>
                 <div class="finding-analysis">
                   <h3>Depth helps, with diminishing returns</h3>
-                  <p>All eight agents improved by 5.0–11.5 percentage points from one attempt to their last recorded depth. Fable reached 94.5% at eight attempts and stayed there. Haiku rose from 81.5% to 93.0%, reaching that endpoint at about $9.6.</p>
+                  <p>All eight agents improved by 5.0–11.5 percentage points from one to 16 attempts. Fable reached 94.5% at eight attempts and stayed there. Haiku rose from 81.5% to 93.0%, reaching that endpoint at about $9.6.</p>
                   <p>On the fixed 200-episode LIBERO-Plus panel, Fast-WAM solved 135 on its own. Search tested edits on the other 65, counting a recovery when the edit succeeded and a replay from the same point still failed.</p>
                   <p>Later proposals use feedback from the policy’s simulated continuation. The API cost is incurred during refinement, before the policy runs on its own at deployment.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 6 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
@@ -510,21 +510,20 @@
                 <table class="finding-table finding-search-table" id="search-budget-data">
                   <caption>Assisted success and cumulative API-equivalent cost</caption>
                   <thead>
-                    <tr><th scope="col">Agent</th><th scope="col">1 attempt</th><th scope="col">2 attempts</th><th scope="col">4 attempts</th><th scope="col">8 attempts</th><th scope="col">Last recorded depth</th></tr>
+                    <tr><th scope="col">Agent</th><th scope="col">1 attempt</th><th scope="col">2 attempts</th><th scope="col">4 attempts</th><th scope="col">8 attempts</th><th scope="col">16 attempts</th></tr>
                   </thead>
                   <tbody>
-                  <tr data-series="gpt-6.1-terra" style="--series-color: #74c7fc"><th scope="row">GPT-6.1 Terra</th><td data-depth="1"><strong>84.5%</strong><small>$4.0</small></td><td data-depth="2"><strong>87.5%</strong><small>$5.9</small></td><td data-depth="4"><strong>89.0%</strong><small>$8.7</small></td><td data-depth="8"><strong>90.0%</strong><small>$13.9</small></td><td data-depth="16"><strong>91.5%</strong><small>$21.5 · 16 attempts</small></td></tr>
-                  <tr data-series="gpt-6.1-sol" style="--series-color: #49c9b9"><th scope="row">GPT-6.1 Sol</th><td data-depth="1"><strong>83.0%</strong><small>$7.8</small></td><td data-depth="2"><strong>85.0%</strong><small>$11.9</small></td><td data-depth="4"><strong>87.5%</strong><small>$18.3</small></td><td data-depth="8"><strong>90.0%</strong><small>$29.1</small></td><td data-depth="16"><strong>92.0%</strong><small>$44.5 · 16 attempts</small></td></tr>
-                  <tr data-series="gpt-6.2-sol" style="--series-color: #bd9bf8"><th scope="row">GPT-6.2 Sol</th><td data-depth="1"><strong>85.0%</strong><small>$8.4</small></td><td data-depth="2"><strong>87.0%</strong><small>$12.2</small></td><td data-depth="4"><strong>89.5%</strong><small>$18.5</small></td><td data-depth="8"><strong>93.0%</strong><small>$27.1</small></td><td data-depth="16"><strong>93.5%</strong><small>$40.4 · 16 attempts</small></td></tr>
-                  <tr data-series="gpt-6.2-astra" style="--series-color: #839fff"><th scope="row">GPT-6.2 Astra</th><td data-depth="1"><strong>84.5%</strong><small>$30.6</small></td><td data-depth="2"><strong>89.0%</strong><small>$44.9</small></td><td data-depth="4"><strong>90.0%</strong><small>$65.0</small></td><td data-depth="8"><strong>92.0%</strong><small>$98.0</small></td><td data-depth="16"><strong>92.5%</strong><small>$152.5 · 16 attempts</small></td></tr>
-                  <tr data-series="claude-opus-5-5" style="--series-color: #d6ad92"><th scope="row">Claude Opus 5.5</th><td data-depth="1"><strong>83.0%</strong><small>$33.5</small></td><td data-depth="2"><strong>86.5%</strong><small>$51.2</small></td><td data-depth="4"><strong>89.0%</strong><small>$78.4</small></td><td data-depth="8"><strong>90.0%</strong><small>$122.9</small></td><td data-depth="13"><strong>91.5%</strong><small>$169.1 · 13 attempts</small></td></tr>
-                  <tr data-series="claude-sonnet-5-5" style="--series-color: #ffb584"><th scope="row">Claude Sonnet 5.5</th><td data-depth="1"><strong>80.0%</strong><small>$16.3</small></td><td data-depth="2"><strong>83.0%</strong><small>$26.3</small></td><td data-depth="4"><strong>87.0%</strong><small>$42.1</small></td><td data-depth="8"><strong>90.5%</strong><small>$64.7</small></td><td data-depth="13"><strong>91.0%</strong><small>$87.4 · 13 attempts</small></td></tr>
-                  <tr data-series="claude-haiku-5-5" style="--series-color: #f7d581"><th scope="row">Claude Haiku 5.5</th><td data-depth="1"><strong>81.5%</strong><small>$1.9</small></td><td data-depth="2"><strong>86.0%</strong><small>$3.1</small></td><td data-depth="4"><strong>88.0%</strong><small>$5.0</small></td><td data-depth="8"><strong>90.5%</strong><small>$7.4</small></td><td data-depth="13"><strong>93.0%</strong><small>$9.6 · 13 attempts</small></td></tr>
-                  <tr data-series="claude-fable-5-2" style="--series-color: #f598b7"><th scope="row">Claude Fable 5.2</th><td data-depth="1"><strong>89.5%</strong><small>$75.2</small></td><td data-depth="2"><strong>92.0%</strong><small>$100.0</small></td><td data-depth="4"><strong>94.0%</strong><small>$136.3</small></td><td data-depth="8"><strong>94.5%</strong><small>$188.4</small></td><td data-depth="13"><strong>94.5%</strong><small>$249.3 · 13 attempts</small></td></tr>
+                  <tr data-series="gpt-6.1-terra" style="--series-color: #74c7fc"><th scope="row">GPT-6.1 Terra</th><td data-depth="1"><strong>84.5%</strong><small>$4.0</small></td><td data-depth="2"><strong>87.5%</strong><small>$5.9</small></td><td data-depth="4"><strong>89.0%</strong><small>$8.7</small></td><td data-depth="8"><strong>90.0%</strong><small>$13.9</small></td><td data-depth="16"><strong>91.5%</strong><small>$21.5</small></td></tr>
+                  <tr data-series="gpt-6.1-sol" style="--series-color: #49c9b9"><th scope="row">GPT-6.1 Sol</th><td data-depth="1"><strong>83.0%</strong><small>$7.8</small></td><td data-depth="2"><strong>85.0%</strong><small>$11.9</small></td><td data-depth="4"><strong>87.5%</strong><small>$18.3</small></td><td data-depth="8"><strong>90.0%</strong><small>$29.1</small></td><td data-depth="16"><strong>92.0%</strong><small>$44.5</small></td></tr>
+                  <tr data-series="gpt-6.2-sol" style="--series-color: #bd9bf8"><th scope="row">GPT-6.2 Sol</th><td data-depth="1"><strong>85.0%</strong><small>$8.4</small></td><td data-depth="2"><strong>87.0%</strong><small>$12.2</small></td><td data-depth="4"><strong>89.5%</strong><small>$18.5</small></td><td data-depth="8"><strong>93.0%</strong><small>$27.1</small></td><td data-depth="16"><strong>93.5%</strong><small>$40.4</small></td></tr>
+                  <tr data-series="gpt-6.2-astra" style="--series-color: #839fff"><th scope="row">GPT-6.2 Astra</th><td data-depth="1"><strong>84.5%</strong><small>$30.6</small></td><td data-depth="2"><strong>89.0%</strong><small>$44.9</small></td><td data-depth="4"><strong>90.0%</strong><small>$65.0</small></td><td data-depth="8"><strong>92.0%</strong><small>$98.0</small></td><td data-depth="16"><strong>92.5%</strong><small>$152.5</small></td></tr>
+                  <tr data-series="claude-opus-5-5" style="--series-color: #d6ad92"><th scope="row">Claude Opus 5.5</th><td data-depth="1"><strong>83.0%</strong><small>$33.5</small></td><td data-depth="2"><strong>86.5%</strong><small>$51.2</small></td><td data-depth="4"><strong>89.0%</strong><small>$78.4</small></td><td data-depth="8"><strong>90.0%</strong><small>$122.9</small></td><td data-depth="16"><strong>91.5%</strong><small>$169.1</small></td></tr>
+                  <tr data-series="claude-sonnet-5-5" style="--series-color: #ffb584"><th scope="row">Claude Sonnet 5.5</th><td data-depth="1"><strong>80.0%</strong><small>$16.3</small></td><td data-depth="2"><strong>83.0%</strong><small>$26.3</small></td><td data-depth="4"><strong>87.0%</strong><small>$42.1</small></td><td data-depth="8"><strong>90.5%</strong><small>$64.7</small></td><td data-depth="16"><strong>91.0%</strong><small>$87.4</small></td></tr>
+                  <tr data-series="claude-haiku-5-5" style="--series-color: #f7d581"><th scope="row">Claude Haiku 5.5</th><td data-depth="1"><strong>81.5%</strong><small>$1.9</small></td><td data-depth="2"><strong>86.0%</strong><small>$3.1</small></td><td data-depth="4"><strong>88.0%</strong><small>$5.0</small></td><td data-depth="8"><strong>90.5%</strong><small>$7.4</small></td><td data-depth="16"><strong>93.0%</strong><small>$9.6</small></td></tr>
+                  <tr data-series="claude-fable-5-2" style="--series-color: #f598b7"><th scope="row">Claude Fable 5.2</th><td data-depth="1"><strong>89.5%</strong><small>$75.2</small></td><td data-depth="2"><strong>92.0%</strong><small>$100.0</small></td><td data-depth="4"><strong>94.0%</strong><small>$136.3</small></td><td data-depth="8"><strong>94.5%</strong><small>$188.4</small></td><td data-depth="16"><strong>94.5%</strong><small>$249.3</small></td></tr>
                   </tbody>
                 </table>
               </div>
-              <p class="finding-note">All agents used medium reasoning effort. The final marker in the paper groups the longest budgets. The archive records 16 attempts for GPT and 13 for Claude. Costs are read from the source plot and rounded to $0.1. The chart uses the paper’s compressed cost axis.</p>
             </div>
           </details>
 
