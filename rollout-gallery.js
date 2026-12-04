@@ -2,7 +2,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const interpolate = (a, b, share) => a + (b - a) * share;
 const colors = ["#d1dceb", "#8fe6fd"];
-const faint = ["#687d9866", "#5dbeeb4c"];
+const faint = ["#9aaec183", "#6cc6ec70"];
 let dataRequest;
 
 function signals() {
@@ -100,7 +100,7 @@ function plotRollout(canvas, record, readTime) {
     ctx.fillRect(px(editStart), y0, px(editEnd) - px(editStart), y1 - y0);
     ctx.fillStyle = "#e9b78e";
     ctx.textAlign = "left";
-    const textX = clamp(px(editStart) + 3, x0, x1 - 59);
+    const textX = clamp(px(editStart) + 3, x0, x1 - ctx.measureText("Agent edit").width);
     ctx.fillText("Agent edit", textX, 11);
 
     ctx.lineWidth = 1;
@@ -123,14 +123,16 @@ function plotRollout(canvas, record, readTime) {
     ctx.stroke();
 
     ctx.textAlign = "center";
-    const tickGap = width < 480 ? 42 : 48;
-    let last = -Infinity;
+    const tickGap = 12;
+    const endLabel = String(record.end);
+    const endLabelLeft = x1 - ctx.measureText(endLabel).width / 2;
+    let lastRight = -Infinity;
     for (const value of record.xTicks) {
       const x = px(value);
-      if (value !== record.end && x > x1 - tickGap && x > x0) continue;
-      if (x - last < tickGap && value !== record.end) continue;
-      last = x;
-      const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
+      const text = String(value);
+      const halfWidth = ctx.measureText(text).width / 2;
+      if (value !== record.end && (x + halfWidth + tickGap > endLabelLeft || x - halfWidth < lastRight + tickGap)) continue;
+      lastRight = x + halfWidth;
       ctx.fillText(text, x, y1 + 11);
     }
 
@@ -179,46 +181,46 @@ function plotRollout(canvas, record, readTime) {
   return { draw, dispose: () => observer.disconnect() };
 }
 
-function scrollToPanel(element) {
-  const header = document.querySelector(".masthead").offsetHeight;
-  const top = element.getBoundingClientRect().top - header - 13;
-  if (Math.abs(top) < 32) return;
-  window.scrollBy({ top, behavior: reducedMotion.matches ? "auto" : "smooth" });
+function revealPanel(first, last = first) {
+  const header = document.querySelector(".masthead").offsetHeight + 13;
+  const top = first.getBoundingClientRect().top - header;
+  const overflow = last.getBoundingClientRect().bottom - window.innerHeight + 13;
+  const distance = top < 0 ? top : clamp(overflow, 0, top);
+  if (Math.abs(distance) < 6) return;
+  window.scrollBy({ top: distance, behavior: reducedMotion.matches ? "auto" : "smooth" });
 }
 
 export function initializeRollouts() {
   const template = document.getElementById("rollout-player-template");
   let active;
 
-  function close(player, returnToCard) {
-    player.details.removeAttribute("data-open");
-    player.preview.setAttribute("aria-expanded", "false");
-    if (returnToCard) player.preview.focus({ preventScroll: true });
-    player.details.inert = true;
-    player.stop();
-    if (returnToCard) scrollToPanel(player.preview);
-    window.setTimeout(() => player.dispose(), reducedMotion.matches ? 0 : 540);
+  function close(session, returnToCard) {
+    session.details.removeAttribute("data-open");
+    session.closeButton.hidden = true;
+    session.preview.setAttribute("aria-expanded", "false");
+    session.preview.inert = false;
+    if (returnToCard) session.preview.focus({ preventScroll: true });
+    session.details.inert = true;
+    session.stop();
+    if (returnToCard) revealPanel(session.heading, session.preview);
+    window.setTimeout(() => session.dispose(), reducedMotion.matches ? 0 : 540);
   }
 
   function open(card, keyboard) {
     const preview = card.querySelector(".rollout-preview");
     const details = card.querySelector(".rollout-details");
-    if (active?.details === details) {
-      active.start();
-      scrollToPanel(details);
-      return;
-    }
-    const previousAbove = active && !card.parentElement.contains(active.details)
-      && active.details.getBoundingClientRect().top < details.getBoundingClientRect().top;
+    const heading = card.querySelector("h4");
+    const previousAbove = active && active.heading.getBoundingClientRect().top < heading.getBoundingClientRect().top - 3;
     if (active) close(active, false);
     const clip = card.dataset.clip;
-    const title = card.querySelector("h4").textContent;
+    const title = heading.textContent;
     const inner = details.querySelector(".rollout-details-inner");
-    const player = template.content.firstElementChild.cloneNode(true);
+    const content = template.content.cloneNode(true);
+    const player = content.querySelector(".rollout-player");
+    const closeButton = content.querySelector(".rollout-close");
     const video = player.querySelector(".rollout-video");
     const play = player.querySelector(".rollout-toggle");
     const seek = player.querySelector(".rollout-seek input");
-    const closeButton = player.querySelector(".rollout-close");
     const clock = player.querySelector(".rollout-clock");
     const phase = player.querySelector(".rollout-phase");
     const metric = player.querySelector(".rollout-metric");
@@ -233,7 +235,8 @@ export function initializeRollouts() {
     const session = {
       preview,
       details,
-      start() { if (video.paused) toggle(); },
+      heading,
+      closeButton,
       stop() {
         closed = true;
         video.pause();
@@ -244,6 +247,7 @@ export function initializeRollouts() {
         video.removeAttribute("src");
         video.load();
         player.remove();
+        closeButton.remove();
       },
     };
     active = session;
@@ -317,6 +321,7 @@ export function initializeRollouts() {
       video.currentTime = requested;
       sync(requested);
     });
+    closeButton.setAttribute("aria-controls", details.id);
     closeButton.addEventListener("click", () => {
       close(session, true);
       active = null;
@@ -326,16 +331,19 @@ export function initializeRollouts() {
     });
 
     inner.replaceChildren(player);
+    details.before(closeButton);
     details.inert = false;
     preview.setAttribute("aria-expanded", "true");
+    preview.inert = true;
     requestAnimationFrame(() => {
       if (closed) return;
+      closeButton.hidden = false;
       details.setAttribute("data-open", "");
       if (keyboard) play.focus({ preventScroll: true });
       if (previousAbove && !reducedMotion.matches) {
-        window.setTimeout(() => { if (!closed) scrollToPanel(details); }, 520);
+        window.setTimeout(() => { if (!closed) revealPanel(heading, player); }, 520);
       } else {
-        scrollToPanel(details);
+        revealPanel(heading, player);
       }
     });
     video.play().catch(() => { if (!closed) play.textContent = "Play"; });

@@ -1,6 +1,6 @@
 import { startTransfer } from "./transfer.js";
 import { initializeMethodFigure } from "./method-figure.js";
-import { initializeRollouts } from "./rollout-gallery.js";
+import { initializeRollouts } from "./rollout-gallery.js?v=4";
 
 startTransfer(document.getElementById("transfer-canvas"));
 initializeMethodFigure();
