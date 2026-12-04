@@ -1,6 +1,10 @@
 import { startTransfer } from "./transfer.js";
+import { initializeMethodFigure } from "./method-figure.js";
+import { initializeRollouts } from "./rollout-gallery.js";
 
 startTransfer(document.getElementById("transfer-canvas"));
+initializeMethodFigure();
+initializeRollouts();
 
 document.documentElement.classList.add("enhanced");
 const reveal = new IntersectionObserver((entries) => {
@@ -45,16 +49,6 @@ for (const [outcome, count] of [["base", 4], ["gain", 16], ["none", 10]]) {
     cell.dataset.outcome = outcome;
     sample.append(cell);
   }
-}
-
-const clips = Array.from(document.querySelectorAll(".video-card video"));
-for (const clip of clips) {
-  clip.addEventListener("play", () => {
-    for (const other of clips) {
-      if (other !== clip && !other.paused) other.pause();
-    }
-    clip.dataset.open = "";
-  });
 }
 
 const interactive = document.getElementById("demo");
