@@ -177,14 +177,12 @@ export function initializeMethodFigure() {
   const map = document.getElementById("method-map");
   const canvas = document.getElementById("method-connections");
   const video = document.getElementById("method-video");
-  const toggle = document.getElementById("method-toggle");
   const nodes = [...map.querySelectorAll("[data-method-node]")];
   const actionCanvases = [...map.querySelectorAll("[data-action-trace]")];
   const ctx = canvas.getContext("2d");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const videoStart = 2.4;
   const videoEnd = 10.55;
-  let paused = motion.matches;
   let inView = false;
   let time = 0;
   let previousTime = 0;
@@ -253,9 +251,9 @@ export function initializeMethodFigure() {
     const returnRail = rubric.right + 6;
     for (const row of rewards) edges.push(makeEdge(3, [[row.right, row.y], [returnRail, row.y]], false));
     const loopStart = [returnRail, rewards.at(-1).y];
-    const feedback = wrapped
-      ? [loopStart, [returnRail, policy.y], [policy.right, policy.y]]
-      : [loopStart, [returnRail, 35], [policy.x, 35], [policy.x, policy.top]];
+    const loopY = Number.parseFloat(getComputedStyle(map).getPropertyValue("--feedback-line-y"));
+    const portX = wrapped ? policy.left + 12 : policy.x;
+    const feedback = [loopStart, [returnRail, loopY], [portX, loopY], [portX, policy.top]];
     edges.push(makeEdge(3, roundCorners(feedback)));
     paint();
   }
@@ -317,8 +315,7 @@ export function initializeMethodFigure() {
   }
 
   function managePlayback() {
-    toggle.textContent = paused ? "Play animation" : "Pause animation";
-    if (inView && !paused) {
+    if (inView && !motion.matches) {
       if (!frame) frame = requestAnimationFrame(animate);
       if (!video.getAttribute("src")) video.src = "./assets/clips/faucet.mp4?v=3";
       video.play().catch(() => {});
@@ -336,14 +333,7 @@ export function initializeMethodFigure() {
   video.addEventListener("timeupdate", () => {
     if (video.currentTime >= videoEnd) video.currentTime = videoStart;
   });
-  toggle.addEventListener("click", () => {
-    paused = !paused;
-    managePlayback();
-  });
-  motion.addEventListener("change", () => {
-    paused = motion.matches;
-    managePlayback();
-  });
+  motion.addEventListener("change", managePlayback);
   const resizeObserver = new ResizeObserver(layout);
   resizeObserver.observe(map);
   for (const graphic of actionCanvases) resizeObserver.observe(graphic);

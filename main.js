@@ -1,12 +1,14 @@
 import { startTransfer } from "./transfer.js?v=2";
-import { initializeMethodFigure } from "./method-figure.js?v=8";
+import { initializeMethodFigure } from "./method-figure.js?v=9";
 import { initializeRollouts } from "./rollout-gallery.js?v=5";
 import { initializeSectionNavigation } from "./section-navigation.js";
+import { initializeFindingCharts } from "./finding-charts.js";
 
 initializeSectionNavigation();
 startTransfer(document.getElementById("transfer-canvas"));
 initializeMethodFigure();
 initializeRollouts();
+initializeFindingCharts();
 
 document.documentElement.classList.add("enhanced");
 const reveal = new IntersectionObserver((entries) => {

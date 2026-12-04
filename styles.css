@@ -306,30 +306,30 @@ h3 { font-weight: 600; }
 .abstract p { margin-top: 6px; color: #bacadc; line-height: 1.47; font-size: clamp(.9rem, 1.48vw, 1.31rem); }
 
 math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
-.method-map { --method-row-height: clamp(54px, 8.8dvh, 87px); --method-caption-font: clamp(.72rem, 1.04vw, .97rem); position: relative; isolation: isolate; padding: clamp(47px, 5.6dvh, 57px) clamp(11px, 1.55vw, 22px) 4px; }
+.method-map { --method-row-height: clamp(54px, 8.8dvh, 87px); --method-caption-font: clamp(.72rem, 1.04vw, .97rem); --feedback-line-y: 35px; position: relative; isolation: isolate; padding: clamp(53px, 6.2dvh, 61px) clamp(11px, 1.55vw, 22px) 4px; }
 #method-connections { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .method-controls {
   position: absolute;
   z-index: 1;
   inset: 0 0 auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 5px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 .method-update {
-  grid-column: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 1px 8px;
+  gap: 8px;
+  padding: 3px 11px;
+  border-radius: 5px;
+  background: #0f1b2a;
   color: #a7c5d9;
   font-size: clamp(.76rem, 1vw, .9rem);
   font-weight: 600;
+  translate: 0 calc(var(--feedback-line-y) - 50%);
+  white-space: nowrap;
 }
-.method-update math { color: var(--sky); font-size: 1.14em; }
-.method-controls .button { justify-self: end; min-height: 28px; padding: 4px 9px; font-size: .76rem; }
+.method-update math { color: var(--sky); font-size: 1.56em; }
 .method-nodes {
   position: relative;
   display: grid;
@@ -421,7 +421,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .method-chunk-key { display: none; }
 .method-track-preserved .method-trajectory { border-radius: 4px; background: #a8bed317; }
 .method-rewards > div { display: flex; align-items: center; justify-content: center; padding-inline: 4px; }
-.method-rewards math { font-size: clamp(.82rem, 1.29vw, 1.18rem); }
+.method-rewards math { font-size: clamp(.92rem, 1.56vw, 1.46rem); }
 .method-reward-score { color: var(--mint); }
 .method-rewards > div:last-child .method-reward-score { color: var(--danger); }
 @media (min-width: 921px) {
@@ -735,18 +735,70 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   align-items: center;
   background: radial-gradient(ellipse at 72% 72%, #132236, #0a121d 74%);
 }
-.finding-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(15px, 2vw, 29px); }
-.finding-grid article {
-  padding: clamp(15px, 2.6vw, 31px);
-  border-top: 1px solid #526e86;
+.findings .section-heading { margin-bottom: clamp(22px, 3.6vh, 38px); }
+.finding-accordion { display: grid; gap: 12px; }
+.finding {
+  min-width: 0;
+  border: 1px solid #344c62;
+  border-radius: 8px;
   background: #0d1723;
-  border-radius: 0 0 7px 7px;
 }
-.finding-value { color: var(--sky); font: 700 clamp(1.75rem, 3.5vw, 3.15rem)/1.15 var(--display); letter-spacing: -.047em; }
-.finding-grid h3 { font-size: clamp(1.13rem, 1.65vw, 1.37rem); line-height: 1.25; }
-.finding-grid .finding-value + h3 { margin-top: 9px; }
-.finding-grid p { color: var(--muted); line-height: 1.55; margin-top: 9px; }
-.finding-grid .text-link { margin-top: 15px; font-size: .9rem; }
+.finding summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: clamp(12px, 2.6vw, 32px);
+  padding: clamp(16px, 2.2vw, 26px) clamp(15px, 2.6vw, 30px);
+  list-style: none;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.finding summary::-webkit-details-marker { display: none; }
+.finding summary:hover, .finding[open] summary { background: #142337; }
+.finding[open] { border-color: #52728d; }
+.finding[open] summary { border-radius: 7px 7px 0 0; }
+.finding summary:focus-visible { outline-offset: -3px; }
+.finding-summary { display: grid; gap: 5px; line-height: 1.32; }
+.finding-summary strong { font-size: clamp(1.15rem, 2.2vw, 1.59rem); font-weight: 600; }
+.finding-summary > span { color: var(--muted); font-size: clamp(.87rem, 1.2vw, 1rem); }
+.finding-value { color: var(--sky); font: 700 clamp(1.23rem, 2.6vw, 2.15rem)/1.15 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+.finding-chevron { justify-self: center; width: 9px; height: 9px; border: solid var(--sky); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; transition: rotate 220ms ease, translate 220ms ease; }
+.finding[open] .finding-chevron { rotate: 225deg; translate: 0 2px; }
+.finding-body { display: grid; gap: clamp(18px, 2.5vw, 30px); padding: clamp(16px, 2.7vw, 32px); border-top: 1px solid #31485f; }
+.finding-split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(245px, 1fr); align-items: start; gap: clamp(16px, 3vw, 34px); }
+.finding-tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.3vw, 28px); }
+.finding-analysis h3, .finding-table caption, .finding-figure figcaption { font-size: clamp(1.01rem, 1.6vw, 1.18rem); font-weight: 600; line-height: 1.35; }
+.finding-analysis p { color: #b5c6d8; line-height: 1.58; font-size: .93rem; margin-top: 9px; }
+.finding-analysis .text-link { margin-top: 13px; font-size: .83rem; line-height: 1.35; }
+.finding-table-scroll { min-width: 0; overflow-x: auto; scrollbar-color: #577c95 #101c2a; outline-offset: 3px; }
+.finding-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.finding-table caption { text-align: left; padding: 0 0 10px; }
+.finding-table th, .finding-table td { padding: 9px clamp(8px, 1.25vw, 15px); border-bottom: 1px solid #25384b; }
+.finding-table thead { background: #142337; color: #bfd1e2; font-size: .81rem; }
+.finding-table th { font-weight: 600; }
+.finding-table td { color: #c6d7e7; }
+.finding-table td.finding-accent, .finding-table td strong { color: var(--sky); font-weight: 600; }
+.finding-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .74rem; font-weight: 400; }
+.finding-table tbody tr[style] th::before, .finding-line-key > span::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
+.finding-table tbody tr[data-assisted] th::before, .finding-line-key > span:last-child::before { border-top-style: dashed; }
+.finding-search-table tbody tr[data-highlighted] { background: #15273b; }
+.finding-note { color: var(--muted); font-size: .81rem; line-height: 1.55; }
+.finding-figure { min-width: 0; }
+.finding-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 9px; }
+.finding-plot { width: 100%; height: clamp(230px, 26vw, 300px); display: block; background: #0a1421; border: 1px solid #273d53; border-radius: 6px; }
+.finding-select, .finding-line-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; color: var(--muted); font-size: .79rem; font-weight: 400; }
+.finding-select select { max-width: 100%; min-height: 36px; border: 1px solid #3c5770; border-radius: 4px; padding-inline: 7px; color: var(--ink); background: #17273a; font: inherit; }
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  .finding { interpolate-size: allow-keywords; }
+  .finding::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 320ms cubic-bezier(.2, .68, .27, 1), opacity 220ms ease, content-visibility 320ms allow-discrete;
+  }
+  .finding[open]::details-content { block-size: auto; opacity: 1; }
+}
 .site-footer { border-top: 1px solid #27384a; background: #080e17; }
 .site-footer .shell { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 23px; }
 
@@ -767,13 +819,11 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .metric-bar { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 920px) {
-  .method-map { --method-row-height: clamp(47px, 7dvh, 58px); padding-block: 35px 4px; }
-  .method-controls { grid-template-columns: minmax(0, 1fr) auto; }
-  .method-update { grid-column: 1; padding-inline: 5px; }
+  .method-map { --method-row-height: clamp(47px, 7dvh, 58px); --feedback-line-y: 16px; padding-block: 38px 4px; }
   .method-nodes { grid-template-columns: minmax(0, .88fr) minmax(0, 1.69fr) clamp(93px, 14vw, 124px); gap: 17px 15px; }
   .method-task { grid-area: 1 / 1; grid-template-columns: max-content minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; column-gap: 8px; }
   .method-camera { width: min(100%, 96px); justify-self: end; }
-  .method-policy { grid-area: 1 / 2 / 2 / -1; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 10px; }
+  .method-policy { grid-area: 1 / 2 / 2 / -1; }
   .method-policy-symbol { margin: 0; }
   [data-method-node="rollout"] { grid-area: 2 / 1; }
   [data-method-node="refined"] { grid-area: 2 / 2; }
@@ -803,7 +853,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .stage-footer { height: 69px; }
   .video-grid { gap: 10px; }
   .quantitative { grid-template-columns: 1fr 1fr; }
-  .finding-grid { gap: 11px; }
+  .finding-split { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .section.overview { padding-block: 9px; }
@@ -817,9 +867,8 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .affiliations { margin-top: 5px; }
   .abstract h3 { font-size: 1rem; line-height: 1.25; }
   .abstract p { font-size: .85rem; line-height: 1.34; margin-top: 3px; }
-  .method-map { --method-row-height: 37px; padding: 33px 10px 4px; }
-  .method-update { font-size: .69rem; padding-inline: 2px; gap: 1px 5px; }
-  .method-controls .button { min-height: 25px; padding-inline: 6px; font-size: .67rem; }
+  .method-map { --method-row-height: 37px; padding: 36px 10px 4px; }
+  .method-update { font-size: .69rem; padding-inline: 7px; gap: 5px; }
   .method-nodes { grid-template-columns: minmax(0, .76fr) minmax(0, 1.62fr) minmax(0, .67fr); gap: 14px 8px; }
   .method-node { padding: 6px; }
   .method-node h4 { font-size: .8rem; }
@@ -828,7 +877,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .method-policy-symbol { font-size: 1.4rem; }
   .method-rows > div { grid-template-rows: 16px minmax(0, 1fr); column-gap: 2px; padding-inline: 3px; }
   .method-rows > div > math { font-size: .87rem; }
-  .method-rewards > div > math { font-size: clamp(.72rem, 3vw, .91rem); }
+  .method-rewards > div > math { font-size: clamp(.76rem, 3.27vw, .99rem); }
   .method-outcome { font-size: .65rem; }
   .method-chunk-labels { display: none; }
   .method-chunk-key { display: grid; margin-top: 3px; }
@@ -841,7 +890,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .overview > .shell { gap: 18px; }
   .overview h2 { font-size: clamp(1.8rem, min(3vw, 5.9svh), 3.15rem); }
   .abstract p { font-size: clamp(.9rem, 1.32vw, 1.06rem); line-height: 1.43; }
-  .method-map { --method-row-height: 38px; padding-block: 44px 2px; }
+  .method-map { --method-row-height: 38px; --feedback-line-y: 28px; padding-block: 47px 2px; }
   .method-camera { width: min(100%, clamp(86px, 21dvh, 144px)); }
   .method-rows > div { grid-template: 1fr / 1.15em minmax(0, 1fr) 3.05em; }
   .method-track { grid-area: 1 / 2; }
@@ -884,7 +933,11 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .offset-heading label, .outcome { font-size: .78rem; }
   .video-grid { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .rollout-summary h4 { min-height: 0; }
-  .quantitative, .finding-grid { grid-template-columns: 1fr; }
+  .quantitative { grid-template-columns: 1fr; }
+  .finding summary { grid-template-columns: minmax(0, 1fr) 18px; gap: 8px 12px; }
+  .finding-summary { grid-row: 1; }
+  .finding-value { grid-row: 2; }
+  .finding-chevron { grid-column: 2; grid-row: 1 / 3; }
   .trial-grid { gap: 4px; }
 }
 
