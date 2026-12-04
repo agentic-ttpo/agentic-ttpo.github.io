@@ -26,7 +26,7 @@ function drawPlot(canvas, plot, highlighted) {
   const { xDomain, yDomain, xLabel, yLabel, xTicks, yTicks, scaleX } = plot;
   const left = 36;
   const right = width - 19;
-  const top = plot.top?.() ?? 28;
+  const top = plot.top ?? 28;
   const bottom = height - 38;
   const xMin = scaleX(xDomain[0]);
   const xSpan = scaleX(xDomain[1]) - xMin;
@@ -272,7 +272,7 @@ export function initializeFindingCharts() {
     series: readSearchSeries(searchTable),
     xDomain: [0, 255],
     yDomain: [78, 96.5],
-    top: () => Math.max(42, searchKey.offsetTop + searchKey.offsetHeight + 8),
+    top: 42,
     yLabelInset: 14,
     yLabelY: 22,
     markerPaths,
