@@ -1,6 +1,7 @@
 function readSeries(table, readPoint) {
   return Array.from(table.tBodies[0].rows, row => ({
     id: row.dataset.series,
+    name: row.cells[0].textContent.trim(),
     color: row.style.getPropertyValue("--series-color"),
     dashed: row.hasAttribute("data-assisted"),
     points: Array.from(row.cells).slice(1).map(readPoint).filter(point => Number.isFinite(point.y)),
@@ -10,7 +11,7 @@ function readSeries(table, readPoint) {
 function drawPlot(canvas, plot, selected) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height) return [];
 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(width * dpr);
@@ -54,6 +55,7 @@ function drawPlot(canvas, plot, selected) {
 
   const active = selected ? plot.series.find(line => line.id === selected) : undefined;
   const lines = active ? [...plot.series.filter(line => line !== active), active] : plot.series;
+  const targets = [];
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   for (const line of lines) {
@@ -69,17 +71,90 @@ function drawPlot(canvas, plot, selected) {
     }
     ctx.stroke();
     for (const point of line.points) {
+      const px = x(point.x);
+      const py = y(point.y);
       ctx.beginPath();
-      ctx.arc(x(point.x), y(point.y), muted ? 2 : 3.1, 0, Math.PI * 2);
+      ctx.arc(px, py, muted ? 2 : 3.1, 0, Math.PI * 2);
       ctx.fill();
+      if (point.depth) targets.push({ x: px, y: py, point, line });
     }
   }
+  return targets;
 }
 
-function watchPlot(canvas, plot, select) {
+function attachPointTooltip(canvas, tooltip) {
+  const frame = canvas.parentElement;
+  const marker = frame.querySelector(".finding-plot-marker");
+  const [name, budget, success, cost] = tooltip.querySelectorAll("[data-point-value]");
+  let targets = [];
+  let shown;
+
+  function hide() {
+    shown = undefined;
+    tooltip.hidden = marker.hidden = true;
+  }
+
+  function inspect(event) {
+    const bounds = canvas.getBoundingClientRect();
+    const pointerX = event.clientX - bounds.left - canvas.clientLeft;
+    const pointerY = event.clientY - bounds.top - canvas.clientTop;
+    let nearest;
+    let radius = event.pointerType === "touch" ? 22 : 12;
+    for (const target of targets) {
+      const distance = Math.hypot(target.x - pointerX, target.y - pointerY);
+      if (distance <= radius) {
+        nearest = target;
+        radius = distance;
+      }
+    }
+    if (!nearest) return hide();
+    if (nearest === shown) return;
+    shown = nearest;
+
+    const { point, line } = nearest;
+    name.textContent = line.name;
+    budget.textContent = point.depth === 1 ? "1 attempt" : `${point.depth} attempts`;
+    success.textContent = `${point.y.toFixed(1)}%`;
+    cost.textContent = `$${point.x.toFixed(1)}`;
+    tooltip.hidden = marker.hidden = false;
+
+    const x = nearest.x + canvas.clientLeft;
+    const y = nearest.y + canvas.clientTop;
+    marker.style.left = `${x}px`;
+    marker.style.top = `${y}px`;
+    marker.style.setProperty("--point-color", line.color);
+    const right = frame.clientWidth - tooltip.offsetWidth - 6;
+    const bottom = frame.clientHeight - tooltip.offsetHeight - 6;
+    const left = x + 12 <= right ? x + 12 : x - tooltip.offsetWidth - 12;
+    const top = y - tooltip.offsetHeight - 12;
+    tooltip.style.left = `${Math.min(right, Math.max(6, left))}px`;
+    tooltip.style.top = `${Math.min(bottom, Math.max(6, top >= 6 ? top : y + 12))}px`;
+  }
+
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerType !== "touch") inspect(event);
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") inspect(event);
+  });
+  canvas.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") hide();
+  });
+  canvas.addEventListener("pointercancel", hide);
+  return points => {
+    targets = points;
+    hide();
+  };
+}
+
+function watchPlot(canvas, plot, select, tooltip) {
   if (!canvas.getContext("2d")) return;
   canvas.hidden = false;
-  const draw = () => drawPlot(canvas, plot, select?.value);
+  const updateTargets = tooltip ? attachPointTooltip(canvas, tooltip) : undefined;
+  const draw = () => {
+    const targets = drawPlot(canvas, plot, select?.value);
+    updateTargets?.(targets);
+  };
   new ResizeObserver(draw).observe(canvas);
   if (select) {
     select.parentElement.hidden = false;
@@ -97,6 +172,7 @@ export function initializeFindingCharts() {
   const search = readSeries(searchTable, cell => ({
     x: Number.parseFloat(cell.querySelector("small").textContent.slice(1)),
     y: Number.parseFloat(cell.querySelector("strong").textContent),
+    depth: Number(cell.dataset.depth),
   }));
   watchPlot(document.getElementById("search-efficiency-plot"), {
     series: search,
@@ -107,7 +183,7 @@ export function initializeFindingCharts() {
     xTicks: width => (width < 465 ? [0, 10, 30, 100, 250] : [0, 5, 10, 20, 50, 100, 150, 250]).map(usd => [usd, `$${usd}`]),
     yTicks: [80, 85, 90, 95],
     scaleX: dollars => Math.asinh(dollars / 18),
-  }, document.getElementById("search-highlight"));
+  }, document.getElementById("search-highlight"), document.getElementById("search-plot-tooltip"));
 
   const rounds = readSeries(document.getElementById("policy-round-data"), (cell, i) => ({
     x: i + 1,

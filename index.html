@@ -10,8 +10,8 @@
   <meta property="og:url" content="https://agentic-ttpo.github.io/">
   <title>Agentic TTPO</title>
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=12">
-  <script type="module" src="./main.js?v=13"></script>
+  <link rel="stylesheet" href="./styles.css?v=13">
+  <script type="module" src="./main.js?v=14"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -65,7 +65,7 @@
           </div>
           <div class="abstract">
             <h3>Abstract</h3>
-            <p>Agentic Test-Time Policy Optimization (Agentic TTPO) improves a pretrained robot policy from its own failures. A general-purpose agent builds a simulation harness, replays the start of a failed rollout, and searches for a short action edit. The policy resumes control after each edit, and feedback from the rollout informs the next proposal. A shared binary rubric evaluates candidate corrections and supplies rewards for the policy update. The cycle can repeat with the updated policy, which runs independently at deployment.</p>
+            <p>Agentic Test-Time Policy Optimization (Agentic TTPO) improves robot policies through a cycle of experience, imagination, and learning. The foundation policy provides a behavioral prior. An agent constructs a simulator through an agentic harness and searches for local corrections to policy failures. A shared binary rubric guides behavioral evaluation and policy refinement. Each iteration uses execution feedback to revise corrections and evaluate how the policy continues after intervention. This separates the computation used to discover better behavior from the computation required to execute it. The updated policy retains real-time control without online agent intervention.</p>
           </div>
         </div>
 
@@ -394,7 +394,10 @@
     <section class="section findings" id="findings" aria-labelledby="findings-title">
       <div class="shell">
         <div class="section-heading" data-reveal>
-          <h2 id="findings-title">What the experiments show</h2>
+          <div>
+            <h2 id="findings-title">Insights</h2>
+            <p class="findings-subtitle">What the experiments show</p>
+          </div>
         </div>
         <div class="finding-accordion" data-reveal>
           <details class="finding" name="experiment-findings">
@@ -464,7 +467,18 @@
                       </select>
                     </label>
                   </figcaption>
-                  <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Success rises as search cost increases on LIBERO-Plus. Exact values are in the following table." hidden></canvas>
+                  <div class="finding-plot-frame">
+                    <canvas id="search-efficiency-plot" class="finding-plot" role="img" aria-label="Success rises as search cost increases on LIBERO-Plus. Hover or tap a point to see its values. The full data is in the following table." hidden></canvas>
+                    <span class="finding-plot-marker" aria-hidden="true" hidden></span>
+                    <div class="finding-plot-tooltip" id="search-plot-tooltip" role="tooltip" hidden>
+                      <strong data-point-value></strong>
+                      <span data-point-value></span>
+                      <dl>
+                        <div><dt>Assisted success</dt><dd data-point-value></dd></div>
+                        <div><dt>API cost</dt><dd data-point-value></dd></div>
+                      </dl>
+                    </div>
+                  </div>
                 </figure>
                 <div class="finding-analysis">
                   <h3>Depth helps, with diminishing returns</h3>

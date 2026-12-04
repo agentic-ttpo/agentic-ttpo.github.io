@@ -253,6 +253,8 @@ export function initializeMethodFigure() {
     const loopStart = [returnRail, rewards.at(-1).y];
     const loopY = Number.parseFloat(getComputedStyle(map).getPropertyValue("--feedback-line-y"));
     const portX = wrapped ? policy.left + 12 : policy.x;
+    const labelOffset = (returnRail + portX) / 2 - width / 2;
+    map.style.setProperty("--feedback-label-offset", `${labelOffset}px`);
     const feedback = [loopStart, [returnRail, loopY], [portX, loopY], [portX, policy.top]];
     edges.push(makeEdge(3, roundCorners(feedback)));
     paint();
