@@ -11,8 +11,8 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=20">
-  <script type="module" src="./main.js?v=18"></script>
+  <link rel="stylesheet" href="./styles.css?v=21">
+  <script type="module" src="./main.js?v=19"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -482,7 +482,7 @@
           <details class="finding" name="experiment-findings">
             <summary>
               <span class="finding-summary">
-                <strong>Search depth is a dial for performance.</strong>
+                <strong>Search depth scaling the performance</strong>
                 <span>Explore frontier agents across search depths, assisted success, and cost.</span>
               </span>
               <svg class="finding-preview" viewBox="0 0 96 44" aria-hidden="true" focusable="false">
@@ -650,30 +650,16 @@
                     <span style="--series-color: #86d9f8">With KL</span>
                     <span style="--series-color: #f3b789">Without KL</span>
                     <span>Standalone</span>
-                    <span data-assisted>With agentic search</span>
+                    <span data-assisted>GPT Refine</span>
                   </div>
-                  <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Standalone and agent-assisted success over RoboCasa policy update rounds. The table below lists each rate." hidden></canvas>
+                  <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Solid lines show standalone success. Dashed steps show success with GPT refinement." hidden></canvas>
                 </figure>
                 <div class="finding-analysis">
                   <h3>KL sustains standalone gains across five rounds</h3>
-                  <p>With KL, standalone success rises or holds in each round and reaches 74.0% in round 5. The unregularized policy peaks at 76.5% in round 3 and falls to 71.5% by round 5.</p>
-                  <p>At round 4, the unregularized policy reaches 91.0% with the agent and 72.0% on its own.</p>
+                  <p>Forgetting shows up when the updated policy starts failing episodes it previously solved on its own. As those failures accumulate, standalone success falls.</p>
+                  <p>Without KL, standalone success peaks at 76.5% in round 3 and drops to 72.0% in round 4 and 71.5% in round 5. GPT refinement for the same policy reaches 91.0% in round 4. With KL, standalone success rises or holds each round and reaches 74.0% in round 5.</p>
                   <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 7 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
                 </div>
-              </div>
-              <div class="finding-table-scroll" role="region" aria-label="RoboCasa success by policy update round" tabindex="0">
-                <table class="finding-table finding-round-table" id="policy-round-data">
-                  <caption>Success rate by RoboCasa round</caption>
-                  <thead>
-                    <tr><th scope="col">Setting</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr style="--series-color: #86d9f8"><th scope="row">KL · standalone</th><td>61.0%</td><td>70.5%</td><td>73.5%</td><td>73.5%</td><td>74.0%</td></tr>
-                    <tr style="--series-color: #f3b789"><th scope="row">No KL · standalone</th><td>59.5%</td><td>70.5%</td><td>76.5%</td><td>72.0%</td><td>71.5%</td></tr>
-                    <tr style="--series-color: #86d9f8" data-assisted><th scope="row">KL · with search</th><td>78.5%</td><td>86.5%</td><td>87.0%</td><td>89.0%</td><td>—</td></tr>
-                    <tr style="--series-color: #f3b789" data-assisted><th scope="row">No KL · with search</th><td>78.5%</td><td>86.0%</td><td>89.5%</td><td>91.0%</td><td>—</td></tr>
-                  </tbody>
-                </table>
               </div>
             </div>
           </details>

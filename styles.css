@@ -785,8 +785,8 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-training-table caption { text-wrap: balance; }
 .finding-training-table th, .finding-training-table td { padding-inline: clamp(5px, 1.25vw, 15px); }
 .finding-training-table th[scope="rowgroup"] { background: #142337; color: #d8e8f4; }
-.finding-search-table tbody th::before, .finding-round-table tbody th::before, .finding-line-key span::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
-.finding-round-table tr[data-assisted] th::before, .finding-line-key [data-assisted]::before { border-top-style: dashed; }
+.finding-search-table tbody th::before, .finding-line-key span::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
+.finding-line-key [data-assisted]::before { border-top-style: dashed; }
 .finding-search-table tbody tr[data-highlighted] { background: #15273b; }
 .finding-figure { min-width: 0; }
 .finding-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 9px; }

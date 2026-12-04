@@ -1,12 +1,15 @@
-function readSeries(table, readPoint) {
+function readSearchSeries(table) {
   return Array.from(table.tBodies[0].rows, row => ({
     row,
     id: row.dataset.series,
     provider: row.dataset.provider,
     name: row.cells[0].textContent.trim(),
     color: row.style.getPropertyValue("--series-color"),
-    dashed: row.hasAttribute("data-assisted"),
-    points: Array.from(row.cells).slice(1).map(readPoint).filter(point => Number.isFinite(point.y)),
+    points: Array.from(row.cells).slice(1).map(cell => ({
+      x: Number.parseFloat(cell.querySelector("small").textContent.slice(1)),
+      y: Number.parseFloat(cell.querySelector("strong").textContent),
+      depth: Number(cell.dataset.depth),
+    })).filter(point => Number.isFinite(point.y)),
   }));
 }
 
@@ -62,16 +65,23 @@ function drawPlot(canvas, plot, highlighted) {
   for (const line of lines) {
     const active = highlighted.has(line);
     const muted = highlighted.size > 0 && !active;
+    const stepped = line.stepEnd !== undefined;
     ctx.globalAlpha = muted ? .19 : 1;
     ctx.strokeStyle = ctx.fillStyle = line.color.trim();
     ctx.lineWidth = active ? 2.75 : 1.9;
-    ctx.setLineDash(line.dashed ? [5, 4] : []);
+    ctx.setLineDash(stepped ? [5, 4] : []);
     ctx.beginPath();
     for (const [i, point] of line.points.entries()) {
-      if (i === 0) ctx.moveTo(x(point.x), y(point.y));
-      else ctx.lineTo(x(point.x), y(point.y));
+      if (i === 0) {
+        ctx.moveTo(x(point.x), y(point.y));
+      } else {
+        if (stepped) ctx.lineTo(x(point.x), y(line.points[i - 1].y));
+        ctx.lineTo(x(point.x), y(point.y));
+      }
     }
+    if (stepped) ctx.lineTo(x(line.stepEnd), y(line.points.at(-1).y));
     ctx.stroke();
+    if (stepped) continue;
     for (const point of line.points) {
       const px = x(point.x);
       const py = y(point.y);
@@ -174,11 +184,7 @@ function watchPlot(canvas, plot, select, tooltip) {
 export function initializeFindingCharts() {
   const searchTable = document.getElementById("search-budget-data");
   watchPlot(document.getElementById("search-efficiency-plot"), {
-    series: readSeries(searchTable, cell => ({
-      x: Number.parseFloat(cell.querySelector("small").textContent.slice(1)),
-      y: Number.parseFloat(cell.querySelector("strong").textContent),
-      depth: Number(cell.dataset.depth),
-    })),
+    series: readSearchSeries(searchTable),
     xDomain: [0, 255],
     yDomain: [78, 96.5],
     xLabel: "Cumulative API cost (USD)",
@@ -188,9 +194,16 @@ export function initializeFindingCharts() {
     scaleX: dollars => Math.asinh(dollars / 18),
   }, document.getElementById("search-highlight"), document.getElementById("search-plot-tooltip"));
 
-  const roundsTable = document.getElementById("policy-round-data");
   watchPlot(document.getElementById("policy-update-plot"), {
-    series: readSeries(roundsTable, (cell, i) => ({ x: i + 1, y: Number.parseFloat(cell.textContent) })),
+    series: [
+      { color: "#86d9f8", rates: [61.0, 70.5, 73.5, 73.5, 74.0] },
+      { color: "#f3b789", rates: [59.5, 70.5, 76.5, 72.0, 71.5] },
+      { color: "#86d9f8", rates: [78.5, 86.5, 87.0, 89.0], stepEnd: 5 },
+      { color: "#f3b789", rates: [78.5, 86.0, 89.5, 91.0], stepEnd: 5 },
+    ].map(({ rates, ...line }) => ({
+      ...line,
+      points: rates.map((rate, index) => ({ x: index + 1, y: rate })),
+    })),
     xDomain: [.9, 5.1],
     yDomain: [55, 95],
     xLabel: "Policy update round",
