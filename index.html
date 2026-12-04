@@ -11,7 +11,7 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=30">
+  <link rel="stylesheet" href="./styles.css?v=31">
   <script type="module" src="./main.js?v=26"></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
       <nav aria-label="Sections">
         <a href="#overview">Overview</a>
         <a href="#demo">Interactive demo</a>
-        <a href="#search-depth">Search depth</a>
+        <a href="#search-depth">Scaling</a>
         <a href="#results">Results</a>
         <a href="#findings">Findings</a>
       </nav>
@@ -265,8 +265,7 @@
               </div>
             </div>
           </figure>
-          <aside class="finding-analysis search-depth-analysis" aria-labelledby="search-depth-analysis-title">
-            <h3 id="search-depth-analysis-title">Analysis</h3>
+          <aside class="finding-analysis search-depth-analysis" aria-label="Search depth analysis">
             <p>On LIBERO-Plus, <strong>eight frontier agents</strong> refine 65 Fast-WAM failures from 200 episodes. From 1 to 16 attempts, success rises 5.0–11.5 points.</p>
             <p><strong>GPT-6.2 Sol</strong> reaches <strong>93.0% for $27.1</strong> at eight attempts, the lowest cost among OpenAI agents at 93%.</p>
             <p><strong>Claude Fable 5.2</strong> tops the chart at <strong>94.5%</strong> after eight attempts. The same rate costs $60.9 more at 16.</p>
@@ -274,7 +273,8 @@
           </aside>
         </div>
         <div class="finding-table-scroll" role="region" aria-label="Success and cost by agent and search depth" tabindex="0">
-          <table class="finding-table finding-search-table" id="search-budget-data" aria-label="Assisted success and cumulative API cost">
+          <table class="finding-table finding-search-table" id="search-budget-data">
+            <caption>Assisted success and cumulative API cost</caption>
             <thead>
               <tr>
                 <th scope="col">Agent</th>
