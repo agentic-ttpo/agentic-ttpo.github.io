@@ -11,7 +11,7 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=26">
+  <link rel="stylesheet" href="./styles.css?v=27">
   <script type="module" src="./main.js?v=22"></script>
 </head>
 <body>
@@ -262,8 +262,9 @@
             </div>
           </figure>
           <aside class="finding-analysis search-depth-analysis" aria-label="Search depth analysis">
-            <p>The search evaluation uses 200 LIBERO-Plus episodes with Fast-WAM. The base policy solves 135 on its own, and the eight agents search for local edits on the remaining 65.</p>
-            <p>All eight agents gain 5.0–11.5 percentage points from one to 16 attempts. Fable reaches 94.5% at eight attempts and holds that rate at 16. Haiku reaches 93.0% at $9.6.</p>
+            <p>Eight agents refine Fast-WAM’s 65 failures on 200 LIBERO-Plus episodes. From one to 16 attempts, assisted success rises by 5.0–11.5 points across agents.</p>
+            <p><strong>Haiku 5.5 reaches 93.0% for $9.6</strong>, the lowest cost at that success level.</p>
+            <p><strong>Fable 5.2 leads at every depth</strong>, reaching 94.5% at eight attempts. At 16 attempts, it costs $60.9 more for the same result.</p>
             <a class="text-link" href="https://arxiv.org/html/2612.05579v1">Figure 6 and Appendix D.5 <i class="icon external" aria-hidden="true"></i></a>
           </aside>
         </div>
