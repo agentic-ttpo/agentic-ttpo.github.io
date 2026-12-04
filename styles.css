@@ -781,6 +781,10 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-table td { color: #c6d7e7; }
 .finding-table td.finding-accent, .finding-table td strong { color: var(--sky); font-weight: 600; }
 .finding-table small { display: block; margin-top: 4px; color: var(--muted); font-size: .74rem; font-weight: 400; }
+.finding-training-table caption, .finding-training-table th { white-space: normal; }
+.finding-training-table caption { text-wrap: balance; }
+.finding-training-table th, .finding-training-table td { padding-inline: clamp(5px, 1.25vw, 15px); }
+.finding-training-table th[scope="rowgroup"] { background: #142337; color: #d8e8f4; }
 .finding-search-table tbody th::before, .finding-round-table tbody th::before, .finding-line-key span::before { content: ""; display: inline-block; width: 11px; margin-inline-end: 6px; vertical-align: middle; border-top: 2px solid var(--series-color, #a9bfd5); }
 .finding-round-table tr[data-assisted] th::before, .finding-line-key [data-assisted]::before { border-top-style: dashed; }
 .finding-search-table tbody tr[data-highlighted] { background: #15273b; }
@@ -969,6 +973,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 
 @media (max-width: 360px) {
   .method-update { font-size: .65rem; padding-inline: 6px; gap: 4px; }
+  .finding-training-table { font-size: .83rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
