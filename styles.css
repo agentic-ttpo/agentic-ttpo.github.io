@@ -693,6 +693,7 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   padding: clamp(17px, 2.65vw, 33px);
 }
 .result-panel h3 { font-size: clamp(1.14rem, 1.85vw, 1.45rem); margin-bottom: 13px; }
+.result-insight { margin-bottom: 13px; color: #bacbdb; font-size: .91rem; line-height: 1.45; }
 .plot-legend { display: flex; flex-wrap: wrap; gap: 8px 15px; font-size: .81rem; color: #bacbdb; }
 .plot-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .plot-legend i { width: 10px; height: 10px; border-radius: 2px; }
@@ -833,7 +834,23 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .finding[open]::details-content { block-size: auto; opacity: 1; }
 }
 .site-footer { border-top: 1px solid #27384a; background: #080e17; }
-.site-footer .shell { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 23px; }
+.footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(9px, 1.6vw, 17px); padding-block: clamp(16px, 3vw, 30px); }
+.footer-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 11px clamp(12px, 2.3vw, 23px);
+  border: 1px solid #344c62;
+  border-radius: 7px;
+  background: #0d1723;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.footer-links a .icon { color: var(--sky); }
+.footer-links a:hover { border-color: #608ca6; background: #142337; }
 
 .enhanced [data-reveal] {
   opacity: .30;
