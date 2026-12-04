@@ -52,6 +52,11 @@ function measureActions(canvas, dpr, pitch, sharedRadius) {
     const columns = segments.map(({ points }) => (points.length - 1) * spacing + 2 * horizontalInset);
     track.style.setProperty("--chunk-columns", columns.map(size => `${size}px`).join(" "));
     track.style.setProperty("--chunk-gap", `${spacing - 2 * horizontalInset}px`);
+    if (key === "edit-1") {
+      const refined = track.closest('[data-method-node="refined"]');
+      const chunkSpan = (pointCount - 1) * spacing + 2 * horizontalInset;
+      refined.style.setProperty("--refined-track-width", `${chunkSpan}px`);
+    }
   }
 
   const bridges = segments.slice(1).map((segment, index) => {
