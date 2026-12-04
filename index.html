@@ -12,7 +12,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css?v=32">
-  <script type="module" src="./main.js?v=27"></script>
+  <script type="module" src="./main.js?v=28"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -684,9 +684,9 @@
         <div><span>Original rollout</span><span class="rollout-failed">Failed</span></div>
         <div><span>Agent refined</span><span class="rollout-phase"></span></div>
       </div>
-      <video class="rollout-video" preload="none" muted playsinline></video>
+      <video class="rollout-video" preload="auto" muted playsinline></video>
       <div class="rollout-controls">
-        <button type="button" class="button quiet rollout-toggle">Pause</button>
+        <button type="button" class="button quiet rollout-toggle">Play</button>
         <label class="rollout-seek"><span class="sr-only">Playback position</span><input type="range" min="0" max="1000" value="0" step="1" aria-valuetext="0:00"></label>
         <output class="rollout-clock">0:00</output>
       </div>

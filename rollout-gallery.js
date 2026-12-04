@@ -2,11 +2,10 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const interpolate = (a, b, share) => a + (b - a) * share;
 const colors = ["#d1dceb", "#8fe6fd"];
-const faint = ["#9aaec183", "#6cc6ec70"];
 let dataRequest;
 
 function signals() {
-  dataRequest ??= fetch("./assets/rollout-curves.json?v=3").then(response => {
+  dataRequest ??= fetch("./assets/rollout-curves.json?v=4").then(response => {
     if (!response.ok) throw new Error("Could not load recorded trajectories");
     return response.json();
   }).catch(error => {
@@ -16,13 +15,10 @@ function signals() {
   return dataRequest;
 }
 
-function currentPosition(records, framesPerSecond, time) {
-  const frame = clamp(time * framesPerSecond, 0, records.length - 1);
-  const index = Math.floor(frame);
-  const a = records[index];
-  const b = records[index + 1] ?? a;
-  if (Array.isArray(a)) return a.map((value, branch) => interpolate(value, b[branch], frame - index));
-  return interpolate(a, b, frame - index);
+function stepsAtFrame(record, frame) {
+  return record.branchMovie?.[frame] ?? record.traces.map(trace => (
+    Math.min(record.movie[frame], (trace.length - 1) * record.spacing)
+  ));
 }
 
 function showTime(seconds) {
@@ -31,7 +27,7 @@ function showTime(seconds) {
   return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
 }
 
-function plotRollout(canvas, record, readTime) {
+function plotRollout(canvas, record, readSteps) {
   const ctx = canvas.getContext("2d");
   let width = 0;
   let height = 0;
@@ -83,16 +79,11 @@ function plotRollout(canvas, record, readTime) {
     return interpolate(trace[i], trace[i + 1], clamp(head / record.spacing - i, 0, 1));
   }
 
-  function draw(time) {
+  function draw(steps) {
     if (!geometry) return;
     const { x0, x1, y0, y1, px, py } = geometry;
     const [low, high] = record.bounds;
     const [editStart, editEnd] = record.edit;
-    const step = currentPosition(record.movie, record.fps, time);
-    const heads = record.branchMovie
-      ? currentPosition(record.branchMovie, record.fps, time)
-      : record.traces.map(trace => Math.min(step, (trace.length - 1) * record.spacing));
-
     ctx.clearRect(0, 0, width, height);
     ctx.font = "500 10px IBM Plex Mono, monospace";
     ctx.textBaseline = "middle";
@@ -136,14 +127,12 @@ function plotRollout(canvas, record, readTime) {
       ctx.fillText(text, x, y1 + 11);
     }
 
+    if (!steps) return;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     for (let i = 0; i < paths.length; i++) {
-      const head = heads[i];
+      const head = steps[i];
       const y = dotValue(record.traces[i], head);
-      ctx.strokeStyle = faint[i];
-      ctx.lineWidth = 1.3;
-      ctx.stroke(paths[i]);
       ctx.save();
       ctx.beginPath();
       ctx.rect(x0 - 2, y0 - 4, Math.max(0, px(head) - x0 + 2), y1 - y0 + 8);
@@ -159,24 +148,15 @@ function plotRollout(canvas, record, readTime) {
         ctx.fill();
       }
     }
-
-    const cursor = px(step);
-    ctx.strokeStyle = "#a3d9fc75";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.moveTo(cursor, y0);
-    ctx.lineTo(cursor, y1);
-    ctx.stroke();
-    ctx.setLineDash([]);
   }
 
   const observer = new ResizeObserver(() => {
     resize();
-    draw(readTime());
+    draw(readSteps());
   });
   observer.observe(canvas);
   resize();
+  draw(readSteps());
   canvas.setAttribute("aria-label", record.metric + " for the original and agent-refined rollouts. Horizontal axis: " + record.axis + ".");
   return { draw, dispose: () => observer.disconnect() };
 }
@@ -231,13 +211,17 @@ export function initializeRollouts() {
     const phase = player.querySelector(".rollout-phase");
     const metric = player.querySelector(".rollout-metric");
     const axis = player.querySelector(".rollout-axis");
+    const useVideoFrames = typeof video.requestVideoFrameCallback === "function"
+      && typeof video.cancelVideoFrameCallback === "function";
 
     let data;
     let graph;
-    let frame = 0;
+    let frameRequest = null;
     let closed = false;
     let clockLabel = "";
-    let lastPaint = -1;
+    let presentedTime = null;
+    let displayedSteps;
+    let displayedFrame = -1;
     const session = {
       preview,
       details,
@@ -246,7 +230,7 @@ export function initializeRollouts() {
       stop() {
         closed = true;
         video.pause();
-        cancelAnimationFrame(frame);
+        stopFrames();
       },
       dispose() {
         graph?.dispose();
@@ -258,38 +242,77 @@ export function initializeRollouts() {
     };
     active = session;
 
-    function sync(time = video.currentTime) {
+    function syncClock() {
       if (closed) return;
       const length = Number.isFinite(video.duration) ? video.duration : 0;
+      const time = video.ended ? length : presentedTime ?? 0;
       const text = showTime(time) + " / " + showTime(length);
       if (text !== clockLabel) {
         clock.textContent = text;
         seek.setAttribute("aria-valuetext", text);
         clockLabel = text;
       }
-      if (length) seek.value = Math.round(time / length * 1000);
-      if (!data) return;
-      graph.draw(time);
-      const position = currentPosition(data.movie, data.fps, time);
-      const stage = time >= data.successAt ? "success" : position < data.edit[0] ? "prefix" : position < data.edit[1] ? "edit" : "resume";
+      if (length && !video.seeking) seek.value = Math.round(time / length * 1000);
+    }
+
+    function syncGraph() {
+      if (!graph || presentedTime === null) return;
+      // The packaged clips have a fixed frame rate and an entry for every frame.
+      const sample = presentedTime * data.fps;
+      const frame = clamp(useVideoFrames ? Math.round(sample) : Math.floor(sample + 1e-6), 0, data.movie.length - 1);
+      if (frame === displayedFrame) return;
+      displayedFrame = frame;
+      displayedSteps = stepsAtFrame(data, frame);
+      graph.draw(displayedSteps);
+      const refinedStep = displayedSteps[1];
+      const stage = frame / data.fps >= data.successAt ? "success"
+        : refinedStep < data.edit[0] ? "prefix" : refinedStep < data.edit[1] ? "edit" : "resume";
       if (phase.dataset.stage !== stage) {
         phase.dataset.stage = stage;
         phase.textContent = { prefix: "Prefix", edit: "Agent edit", resume: "Policy resume", success: "Success" }[stage];
       }
     }
 
-    function tick() {
-      if (video.currentTime !== lastPaint) {
-        lastPaint = video.currentTime;
-        sync(lastPaint);
-      }
-      if (!video.paused && !video.ended && !closed) frame = requestAnimationFrame(tick);
+    function present(time) {
+      if (closed) return;
+      presentedTime = time;
+      syncClock();
+      syncGraph();
+    }
+
+    function onVideoFrame(_now, { mediaTime }) {
+      if (closed) return;
+      present(mediaTime);
+      frameRequest = video.requestVideoFrameCallback(onVideoFrame);
+    }
+
+    function stopFrames() {
+      if (frameRequest === null) return;
+      if (useVideoFrames) video.cancelVideoFrameCallback(frameRequest);
+      else cancelAnimationFrame(frameRequest);
+      frameRequest = null;
+    }
+
+    function syncFallbackFrame() {
+      if (!video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) present(video.currentTime);
+    }
+
+    function tickFallback() {
+      frameRequest = null;
+      if (closed || video.paused || video.ended || video.seeking || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      syncFallbackFrame();
+      frameRequest = requestAnimationFrame(tickFallback);
+    }
+
+    function startPlayback() {
+      video.play().catch(() => { if (!closed) play.textContent = "Play"; });
     }
 
     function toggle() {
+      if (play.disabled) return;
       if (video.paused) {
         if (video.ended) video.currentTime = 0;
-        video.play().catch(() => { play.textContent = "Play"; });
+        startPlayback();
       } else {
         video.pause();
       }
@@ -297,36 +320,45 @@ export function initializeRollouts() {
 
     video.setAttribute("aria-label", title + " comparison footage");
     video.muted = true;
-    video.poster = preview.querySelector("img").src;
-    video.src = "./assets/clips/" + clip + ".mp4?v=3";
+    play.disabled = true;
+    seek.disabled = true;
     play.addEventListener("click", toggle);
     video.addEventListener("click", toggle);
     video.addEventListener("play", () => {
       play.textContent = "Pause";
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(tick);
     });
-    video.addEventListener("pause", () => {
-      if (closed) return;
-      play.textContent = video.ended ? "Replay" : "Play";
-      cancelAnimationFrame(frame);
-      sync();
+    for (const event of ["pause", "seeked", "ended"]) {
+      video.addEventListener(event, () => {
+        if (!closed && video.paused) play.textContent = video.ended ? "Replay" : "Play";
+      });
+    }
+    video.addEventListener("loadedmetadata", () => {
+      seek.disabled = false;
+      syncClock();
     });
-    for (const event of ["loadedmetadata", "seeked", "ended"]) {
-      video.addEventListener(event, () => sync());
+    video.addEventListener("ended", syncClock);
+    if (useVideoFrames) {
+      frameRequest = video.requestVideoFrameCallback(onVideoFrame);
+    } else {
+      for (const event of ["loadeddata", "seeked", "ended"]) video.addEventListener(event, syncFallbackFrame);
+      for (const event of ["pause", "waiting", "seeking", "ended"]) video.addEventListener(event, stopFrames);
+      video.addEventListener("playing", () => {
+        stopFrames();
+        tickFallback();
+      });
     }
     video.addEventListener("error", () => {
       if (closed) return;
+      stopFrames();
       phase.textContent = "Video unavailable";
       play.disabled = true;
       seek.disabled = true;
     });
     seek.addEventListener("input", () => {
       if (!Number.isFinite(video.duration)) return;
-      const requested = video.duration * Number(seek.value) / 1000;
-      video.currentTime = requested;
-      sync(requested);
+      video.currentTime = video.duration * Number(seek.value) / 1000;
     });
+    video.src = "./assets/clips/" + clip + ".mp4?v=3";
     closeButton.setAttribute("aria-controls", details.id);
     closeButton.addEventListener("click", () => {
       close(session, true);
@@ -349,16 +381,19 @@ export function initializeRollouts() {
       if (previousAbove && !reducedMotion.matches) await previousClosed;
       if (!closed) revealPanel(heading, player);
     });
-    video.play().catch(() => { if (!closed) play.textContent = "Play"; });
     signals().then(records => {
       if (closed) return;
       data = records[clip];
       if (!data) throw new Error("No recorded trajectory for " + clip);
       metric.textContent = data.metric;
       axis.textContent = data.axis;
-      graph = plotRollout(player.querySelector("canvas"), data, () => video.currentTime);
-      sync();
-    }).catch(() => { if (!closed) metric.textContent = "Trajectory unavailable"; });
+      graph = plotRollout(player.querySelector("canvas"), data, () => displayedSteps);
+      syncGraph();
+    }).catch(() => { if (!closed) metric.textContent = "Trajectory unavailable"; }).finally(() => {
+      if (closed || video.error) return;
+      play.disabled = false;
+      startPlayback();
+    });
   }
 
   for (const card of document.querySelectorAll(".rollout-card")) {
