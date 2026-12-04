@@ -23,7 +23,8 @@ function drawPlot(canvas, plot, highlighted) {
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const { xDomain, yDomain, xLabel, yLabel, xTicks, yTicks, scaleX } = plot;
+  const { xDomain, yDomain, xLabel, yLabel, xTicks, yTicks, scaleX, markerPaths } = plot;
+  const markerBackground = markerPaths && getComputedStyle(canvas).backgroundColor;
   const left = 36;
   const right = width - 19;
   const top = plot.top ?? 28;
@@ -83,15 +84,24 @@ function drawPlot(canvas, plot, highlighted) {
       else ctx.lineTo(vertex.x, vertex.y);
     }
     ctx.stroke();
-    curves.push({ line, samples, path });
-    if (stepped) continue;
+    curves.push({ line, samples, path, muted });
+  }
+
+  ctx.setLineDash([]);
+  for (const { line, samples, muted } of curves) {
+    if (line.stepEnd !== undefined) continue;
+    ctx.globalAlpha = muted ? .19 : 1;
+    ctx.fillStyle = line.color.trim();
     for (const sample of samples) {
-      const marker = plot.markerPaths?.get(sample.point.depth);
+      const marker = markerPaths?.get(sample.point.depth);
       if (marker) {
         const radius = muted ? 2.5 : 4.2;
         ctx.save();
         ctx.translate(sample.x, sample.y);
         ctx.scale(radius, radius);
+        ctx.strokeStyle = markerBackground;
+        ctx.lineWidth = 2.8 / radius;
+        ctx.stroke(marker);
         ctx.fill(marker);
         ctx.restore();
       } else {
