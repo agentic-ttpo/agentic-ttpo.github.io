@@ -2,7 +2,7 @@ import { startTransfer } from "./transfer.js?v=2";
 import { initializeMethodFigure } from "./method-figure.js?v=11";
 import { initializeRollouts } from "./rollout-gallery.js?v=8";
 import { initializeSectionNavigation } from "./section-navigation.js?v=2";
-import { initializeFindingCharts } from "./finding-charts.js?v=14";
+import { initializeFindingCharts } from "./finding-charts.js?v=15";
 
 initializeSectionNavigation();
 startTransfer(document.getElementById("transfer-canvas"));

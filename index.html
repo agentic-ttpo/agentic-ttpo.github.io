@@ -11,8 +11,8 @@
   <title>Agentic TTPO</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/space-grotesk-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=38">
-  <script type="module" src="./main.js?v=31"></script>
+  <link rel="stylesheet" href="./styles.css?v=39">
+  <script type="module" src="./main.js?v=32"></script>
 </head>
 <body>
   <a class="skip-link" href="#overview">Skip to the paper overview</a>
@@ -657,15 +657,18 @@
                     <span data-assisted>Agent Refine</span>
                   </div>
                   <div class="finding-plot-frame">
-                    <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Hover or tap the dashed steps for Agent Refine or the solid lines for Standalone at the nearest recorded round." hidden></canvas>
+                    <canvas id="policy-update-plot" class="finding-plot" role="img" aria-label="Success on RoboCasa by policy update round. Hover or tap a round to compare Standalone and Agent Refine with and without KL." hidden></canvas>
                     <span class="finding-round-guide" aria-hidden="true" hidden></span>
                     <div class="finding-plot-tooltip" id="policy-plot-tooltip" role="tooltip" hidden>
-                      <strong data-point-value></strong>
-                      <span data-point-value></span>
-                      <dl>
-                        <div><dt>With KL</dt><dd data-point-value style="--series-color: #86d9f8"></dd></div>
-                        <div><dt>Without KL</dt><dd data-point-value style="--series-color: #f3b789"></dd></div>
-                      </dl>
+                      <table class="policy-round-rates" aria-label="Success rate comparison">
+                        <thead>
+                          <tr><th scope="col"><span class="sr-only">Evaluation</span></th><th scope="col">With KL</th><th scope="col">Without KL</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><th scope="row">Standalone</th><td data-point-value></td><td data-point-value></td></tr>
+                          <tr><th scope="row">Agent Refine</th><td data-point-value></td><td data-point-value></td></tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </figure>

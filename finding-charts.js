@@ -84,7 +84,7 @@ function drawPlot(canvas, plot, highlighted) {
       else ctx.lineTo(vertex.x, vertex.y);
     }
     ctx.stroke();
-    curves.push({ line, samples, path, muted });
+    curves.push({ line, samples, muted });
   }
 
   ctx.setLineDash([]);
@@ -111,10 +111,10 @@ function drawPlot(canvas, plot, highlighted) {
       }
     }
   }
-  return { curves, top, bottom };
+  return { curves, left, right, top, bottom };
 }
 
-function findSearchTarget(curves, x, y, radius) {
+function findSearchTarget({ curves }, x, y, radius) {
   let nearest;
   for (const { line, samples } of curves) {
     for (const sample of samples) {
@@ -142,42 +142,21 @@ function findSearchTarget(curves, x, y, radius) {
   };
 }
 
-function findPolicyTarget(curves, x, y, radius) {
-  let nearest;
-  for (const curve of curves) {
-    const { path } = curve;
-    for (let i = 1; i < path.length; i++) {
-      const start = path[i - 1];
-      const end = path[i];
-      const dx = end.x - start.x;
-      const dy = end.y - start.y;
-      const lengthSquared = dx * dx + dy * dy;
-      const fraction = lengthSquared ? ((x - start.x) * dx + (y - start.y) * dy) / lengthSquared : 0;
-      const t = Math.max(0, Math.min(1, fraction));
-      const px = start.x + t * dx;
-      const py = start.y + t * dy;
-      const distance = Math.hypot(px - x, py - y);
-      if (distance <= radius) {
-        nearest = curve;
-        radius = distance;
-      }
-    }
-  }
-  if (!nearest) return;
-  const sample = nearest.samples.reduce((closest, candidate) => (
+function findPolicyTarget({ curves, left, right, top, bottom }, x, y) {
+  if (x < left || x > right || y < top || y > bottom + 22) return;
+  const sample = curves[0].samples.reduce((closest, candidate) => (
     Math.abs(candidate.x - x) < Math.abs(closest.x - x) ? candidate : closest
   ));
-  const stepped = nearest.line.stepEnd !== undefined;
   const round = sample.point.x;
-  const rates = curves
-    .filter(curve => (curve.line.stepEnd !== undefined) === stepped)
-    .map(curve => `${curve.line.points[round - 1].y.toFixed(1)}%`);
   return {
-    key: sample.point,
+    key: round,
     round,
     x: sample.x,
-    y: sample.y,
-    values: [stepped ? "Agent Refine" : "Standalone", `Round ${round}`, ...rates],
+    y: bottom,
+    values: curves.map(({ line }) => {
+      const point = line.points.find(point => point.x === round);
+      return point ? `${point.y.toFixed(1)}%` : "—";
+    }),
   };
 }
 
@@ -186,7 +165,7 @@ function attachPlotTooltip(canvas, tooltip, findTarget) {
   const marker = frame.querySelector(".finding-plot-marker");
   const guide = frame.querySelector(".finding-round-guide");
   const fields = tooltip.querySelectorAll("[data-point-value]");
-  let curves = [];
+  let layout;
   let shown;
 
   function hide() {
@@ -201,7 +180,7 @@ function attachPlotTooltip(canvas, tooltip, findTarget) {
     const pointerX = event.clientX - bounds.left - canvas.clientLeft;
     const pointerY = event.clientY - bounds.top - canvas.clientTop;
     const radius = event.pointerType === "touch" ? 22 : 12;
-    const target = findTarget(curves, pointerX, pointerY, radius);
+    const target = layout && findTarget(layout, pointerX, pointerY, radius);
     if (!target) return hide();
     if (target.key !== shown) {
       shown = target.key;
@@ -244,7 +223,7 @@ function attachPlotTooltip(canvas, tooltip, findTarget) {
   });
   canvas.addEventListener("pointercancel", hide);
   return drawn => {
-    curves = drawn?.curves ?? [];
+    layout = drawn;
     if (guide && drawn) {
       guide.style.top = `${drawn.top + canvas.clientTop}px`;
       guide.style.height = `${drawn.bottom - drawn.top}px`;

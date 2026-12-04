@@ -870,6 +870,14 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 .finding-plot-tooltip dl > div { display: flex; justify-content: space-between; gap: 12px; }
 .finding-plot-tooltip dt { color: #b7c9d9; }
 .finding-plot-tooltip dd { margin: 0; color: var(--series-color, inherit); font-weight: 600; }
+.policy-round-rates { width: 100%; border-collapse: collapse; }
+.policy-round-rates :is(th, td) { padding: 4px 0 4px 12px; text-align: right; white-space: nowrap; }
+.policy-round-rates th:first-child { padding-inline-start: 0; text-align: left; }
+.policy-round-rates thead th { padding-top: 0; color: var(--muted); font-weight: 400; }
+.policy-round-rates tbody tr { border-top: 1px solid #30475e; }
+.policy-round-rates td { font-weight: 600; }
+.policy-round-rates td:nth-child(2) { color: #86d9f8; }
+.policy-round-rates td:nth-child(3) { color: #f3b789; }
 .finding-select, .finding-line-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; color: var(--muted); font-size: .79rem; font-weight: 400; }
 .finding-line-key { margin-bottom: 9px; }
 .finding-line-key span::before { width: 16px; }
