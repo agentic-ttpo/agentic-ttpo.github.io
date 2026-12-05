@@ -200,6 +200,7 @@ export function initializeRollouts() {
     const player = content.querySelector(".rollout-player");
     const closeButton = content.querySelector(".rollout-close");
     const video = player.querySelector(".rollout-video");
+    const poster = card.querySelector(".rollout-poster");
     const play = player.querySelector(".rollout-toggle");
     const seek = player.querySelector(".rollout-seek input");
     const clock = player.querySelector(".rollout-clock");
@@ -301,7 +302,9 @@ export function initializeRollouts() {
     }
 
     function startPlayback() {
-      video.play().catch(() => { if (!closed) play.textContent = "Play"; });
+      video.play()?.catch(() => {
+        if (!closed && video.paused) play.textContent = video.ended ? "Replay" : "Play";
+      });
     }
 
     function toggle() {
@@ -316,7 +319,7 @@ export function initializeRollouts() {
 
     video.setAttribute("aria-label", title + " comparison footage");
     video.muted = true;
-    play.disabled = true;
+    video.poster = poster.currentSrc || poster.src;
     seek.disabled = true;
     play.addEventListener("click", toggle);
     video.addEventListener("click", toggle);
@@ -354,7 +357,6 @@ export function initializeRollouts() {
       if (!Number.isFinite(video.duration)) return;
       video.currentTime = video.duration * Number(seek.value) / 1000;
     });
-    video.src = "./assets/clips/" + clip + ".mp4?v=4";
     closeButton.setAttribute("aria-controls", details.id);
     closeButton.addEventListener("click", () => close(session));
 
@@ -364,11 +366,13 @@ export function initializeRollouts() {
     titleButton.setAttribute("aria-expanded", "true");
     preview.setAttribute("aria-expanded", "true");
     preview.hidden = true;
+    closeButton.hidden = false;
+    details.setAttribute("data-open", "");
+    video.src = "./assets/clips/" + clip + ".mp4?v=4";
+    // Start playback within the tap before loading trajectories.
+    startPlayback();
     requestAnimationFrame(() => {
-      if (closed) return;
-      closeButton.hidden = false;
-      details.setAttribute("data-open", "");
-      revealPanel(heading, player);
+      if (!closed) revealPanel(heading, player);
     });
     signals().then(records => {
       if (closed) return;
@@ -378,11 +382,7 @@ export function initializeRollouts() {
       axis.textContent = data.axis;
       graph = plotRollout(player.querySelector("canvas"), data, () => displayedSteps);
       syncGraph();
-    }).catch(() => { if (!closed) metric.textContent = "Trajectory unavailable"; }).finally(() => {
-      if (closed || video.error) return;
-      play.disabled = false;
-      startPlayback();
-    });
+    }).catch(() => { if (!closed) metric.textContent = "Trajectory unavailable"; });
   }
 
   for (const card of document.querySelectorAll(".rollout-card")) {

@@ -163,15 +163,24 @@ h3 { font-weight: 600; }
 .resource-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  min-height: 34px;
+  gap: 7px;
   text-decoration: none;
   border: 1px solid #3b556e;
   border-radius: 6px;
-  padding: 7px 12px;
+  padding: 6px 10px;
   font-weight: 600;
   color: var(--ink);
 }
-.resource-link:hover { border-color: var(--sky); }
+.resource-link:hover, .resource-link:focus-visible { border-color: var(--sky); }
+.resource-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+  filter: invert(1);
+}
 .icon {
   position: relative;
   display: inline-block;
@@ -1077,13 +1086,14 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 }
 @media (max-width: 780px) {
   :root { --nav-height: 83px; }
-  .header-inner { grid-template-columns: 1fr 1fr; grid-template-rows: 40px 43px; }
+  .header-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 40px 43px; }
   .header-inner .wordmark { font-size: .9rem; }
   .brand-mark { width: 15px; height: 12px; }
   .masthead nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 6px; }
   .masthead nav a { font-size: .82rem; line-height: 1.16; text-align: center; white-space: normal; }
   .resource-links { grid-row: 1; grid-column: 2; gap: 6px; }
   .resource-link { font-size: .82rem; gap: 5px; padding: 4px 8px; }
+  .resource-icon { width: 14px; height: 14px; }
 }
 @media (max-width: 580px) {
   .hero { min-height: var(--slide-height); }
