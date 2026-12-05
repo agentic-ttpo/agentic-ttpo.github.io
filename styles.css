@@ -770,11 +770,15 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
+  min-height: var(--slide-height);
   background: radial-gradient(ellipse at 72% 72%, #132236, #0a121d 74%);
 }
 .findings .section-heading { margin-bottom: clamp(22px, 3.6vh, 38px); }
 .findings-subtitle { margin-top: 8px; font-size: clamp(.95rem, 1.4vw, 1.12rem); }
 .finding-accordion { display: grid; gap: 12px; }
+@media (max-height: 760px) {
+  .section.findings { padding-block: clamp(18px, 3.5dvh, 32px); }
+}
 .finding {
   min-width: 0;
   border: 1px solid #344c62;

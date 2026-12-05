@@ -1,6 +1,7 @@
 export function initializeSectionNavigation() {
   const sections = [...document.querySelectorAll("main > section")];
   const slides = sections.filter(section => section.hasAttribute("data-slide"));
+  const scrollingSections = sections.filter(section => !slides.includes(section));
   const links = [...document.querySelectorAll(".masthead nav a")];
   const root = document.documentElement;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -27,7 +28,7 @@ export function initializeSectionNavigation() {
     }
   }
 
-  function show(target, { animate = false, focus = false, savedScroll } = {}) {
+  function show(target, { animate = false, focus = false, savedScroll, block = "start" } = {}) {
     const section = target.closest("main > section");
     const slide = section.hasAttribute("data-slide") ? section : null;
     const switched = activeSlide !== slide;
@@ -44,7 +45,7 @@ export function initializeSectionNavigation() {
       window.scrollTo({ top: 0, behavior: "instant" });
     } else {
       const behavior = switched || reducedMotion.matches ? "instant" : "smooth";
-      target.scrollIntoView({ block: "start", behavior });
+      target.scrollIntoView({ block, behavior });
     }
 
     if (switched && animate && !reducedMotion.matches) {
@@ -62,13 +63,13 @@ export function initializeSectionNavigation() {
     markSection();
   }
 
-  function navigate(target, focus = false) {
+  function navigate(target, { focus = false, direction = 0 } = {}) {
     const hash = "#" + target.id;
     if (hash !== location.hash) {
       history.replaceState({ ...history.state, sectionScroll: scrollY }, "");
       history.pushState({}, "", hash);
     }
-    show(target, { animate: true, focus });
+    show(target, { animate: true, focus, block: direction < 0 ? "end" : "start" });
   }
 
   function showLocation() {
@@ -85,8 +86,8 @@ export function initializeSectionNavigation() {
     const bottom = scroller.scrollHeight - scroller.clientHeight;
     if (direction < 0 && scrollY > 2) return null;
     if (direction > 0 && scrollY < bottom - 2) return null;
-    if (!activeSlide) return direction < 0 ? slides.at(-1) : null;
-    return sections[sections.indexOf(activeSlide) + direction];
+    const boundary = activeSlide ?? (direction < 0 ? scrollingSections[0] : scrollingSections.at(-1));
+    return sections[sections.indexOf(boundary) + direction];
   }
 
   document.addEventListener("click", event => {
@@ -96,7 +97,7 @@ export function initializeSectionNavigation() {
     const target = document.getElementById(link.hash.slice(1));
     if (!target?.closest("main > section")) return;
     event.preventDefault();
-    navigate(target, event.detail === 0);
+    navigate(target, { focus: event.detail === 0 });
   });
 
   window.addEventListener("wheel", event => {
@@ -119,7 +120,7 @@ export function initializeSectionNavigation() {
     if (wheel.distance < 72) return;
     wheel.distance = 0;
     wheelLock = now + 680;
-    navigate(target);
+    navigate(target, { direction });
   }, { passive: false });
 
   window.addEventListener("keydown", event => {
@@ -128,7 +129,7 @@ export function initializeSectionNavigation() {
     const target = direction && adjacent(direction);
     if (!target) return;
     event.preventDefault();
-    navigate(target, true);
+    navigate(target, { focus: true, direction });
   });
 
   window.addEventListener("touchstart", event => {
@@ -144,8 +145,9 @@ export function initializeSectionNavigation() {
     const touch = event.changedTouches[0];
     const distance = start.y - touch.clientY;
     if (Math.abs(distance) < 74 || Math.abs(touch.clientX - start.x) > Math.abs(distance) * .55) return;
-    const target = adjacent(Math.sign(distance));
-    if (target) navigate(target);
+    const direction = Math.sign(distance);
+    const target = adjacent(direction);
+    if (target) navigate(target, { direction });
   }, { passive: true });
   window.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
 
