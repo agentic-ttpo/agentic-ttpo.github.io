@@ -166,6 +166,7 @@ h3 { font-weight: 600; }
   min-height: 34px;
   gap: 7px;
   text-decoration: none;
+  white-space: nowrap;
   border: 1px solid #3b556e;
   border-radius: 6px;
   padding: 6px 10px;
@@ -1094,6 +1095,10 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .resource-links { grid-row: 1; grid-column: 2; gap: 6px; }
   .resource-link { font-size: .82rem; gap: 5px; padding: 4px 8px; }
   .resource-icon { width: 14px; height: 14px; }
+}
+@media (max-width: 460px), (780px < width <= 1020px) {
+  .resource-link { min-width: 34px; justify-content: center; padding-inline: 8px; }
+  .resource-link span { display: none; }
 }
 @media (max-width: 580px) {
   .hero { min-height: var(--slide-height); }

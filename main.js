@@ -1,7 +1,7 @@
 import { startTransfer } from "./transfer.js?v=2";
 import { initializeMethodFigure } from "./method-figure.js?v=11";
 import { initializeRollouts } from "./rollout-gallery.js?v=9";
-import { initializeSectionNavigation } from "./section-navigation.js?v=2";
+import { initializeSectionNavigation } from "./section-navigation.js?v=3";
 import { initializeFindingCharts } from "./finding-charts.js?v=15";
 
 initializeSectionNavigation();

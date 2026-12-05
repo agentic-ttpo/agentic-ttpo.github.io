@@ -9,8 +9,7 @@ export function initializeSectionNavigation() {
   let shownHash;
   let scrollFrame = 0;
   let animation;
-  let wheel = { distance: 0, direction: 0, time: 0 };
-  let wheelLock = 0;
+  const wheel = { distance: 0, direction: 0, time: -Infinity, switched: false };
   let touchStart;
 
   function markSection() {
@@ -100,25 +99,31 @@ export function initializeSectionNavigation() {
   });
 
   window.addEventListener("wheel", event => {
-    if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest?.(controls)) return;
-    const now = performance.now();
-    if (now < wheelLock) {
+    if (event.ctrlKey || event.shiftKey || event.target.closest?.(controls)) return;
+    // Trackpad momentum keeps the gesture active until wheel events pause.
+    if (event.timeStamp - wheel.time > 200) {
+      wheel.distance = 0;
+      wheel.switched = false;
+    }
+    wheel.time = event.timeStamp;
+    if (!event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (wheel.switched) {
       event.preventDefault();
       return;
     }
     const direction = Math.sign(event.deltaY);
-    const target = direction && adjacent(direction);
+    const target = adjacent(direction);
     if (!target) {
       wheel.distance = 0;
       return;
     }
     event.preventDefault();
-    if (now - wheel.time > 200 || wheel.direction !== direction) wheel.distance = 0;
+    if (wheel.direction !== direction) wheel.distance = 0;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
-    wheel = { distance: wheel.distance + Math.abs(event.deltaY) * unit, direction, time: now };
+    wheel.distance += Math.abs(event.deltaY) * unit;
+    wheel.direction = direction;
     if (wheel.distance < 72) return;
-    wheel.distance = 0;
-    wheelLock = now + 680;
+    wheel.switched = true;
     navigate(target);
   }, { passive: false });
 
