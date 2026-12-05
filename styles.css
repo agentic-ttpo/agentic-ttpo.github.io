@@ -155,8 +155,12 @@ h3 { font-weight: 600; }
   height: 2px;
   background: var(--sky);
 }
-.paper-link {
+.resource-links {
   justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+.resource-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -167,7 +171,7 @@ h3 { font-weight: 600; }
   font-weight: 600;
   color: var(--ink);
 }
-.paper-link:hover { border-color: var(--sky); }
+.resource-link:hover { border-color: var(--sky); }
 .icon {
   position: relative;
   display: inline-block;
@@ -990,8 +994,6 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 }
 @media (max-width: 780px) {
   .header-inner { width: calc(100% - 34px); }
-  .masthead nav { gap: 16px; }
-  .masthead nav a { font-size: .86rem; }
   .rollout-poster, .rollout-preview { border-radius: 5px; }
   .rollout-summary h4 { font-size: .86rem; }
   .section-heading { display: grid; gap: 14px; }
@@ -1073,14 +1075,15 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
   .search-depth-analysis .text-link { margin-top: 9px; }
   .search-depth .finding-search-table :is(th, td) { padding-block: 3px; }
 }
-@media (max-width: 680px) {
+@media (max-width: 780px) {
   :root { --nav-height: 83px; }
   .header-inner { grid-template-columns: 1fr 1fr; grid-template-rows: 40px 43px; }
   .header-inner .wordmark { font-size: .9rem; }
   .brand-mark { width: 15px; height: 12px; }
   .masthead nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 6px; }
   .masthead nav a { font-size: .82rem; line-height: 1.16; text-align: center; white-space: normal; }
-  .paper-link { grid-row: 1; grid-column: 2; font-size: .82rem; padding: 4px 8px; }
+  .resource-links { grid-row: 1; grid-column: 2; gap: 6px; }
+  .resource-link { font-size: .82rem; gap: 5px; padding: 4px 8px; }
 }
 @media (max-width: 580px) {
   .hero { min-height: var(--slide-height); }
@@ -1104,6 +1107,8 @@ math { font-family: "TTPO Math", "Latin Modern Math", "Cambria Math", math; }
 }
 
 @media (max-width: 360px) {
+  .masthead nav { gap: 4px; }
+  .masthead nav a { font-size: .75rem; }
   .method-update { font-size: .65rem; padding-inline: 6px; gap: 4px; }
   .finding-training-table { font-size: .83rem; }
 }
